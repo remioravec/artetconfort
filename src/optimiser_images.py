@@ -75,20 +75,50 @@ def en_webp(source: Path) -> tuple[int, int] | None:
     return poids_source, poids_webp
 
 
+def cadre_utile(image: Image.Image, seuil: int = 246):
+    """Le cadre du dessin, marges blanches retirées. Le fichier d'origine est un
+    carré de 1080 px dont le logo n'occupe que la bande centrale : posé tel quel,
+    il s'affiche minuscule au milieu de beaucoup de vide."""
+    gris = image.convert("L").point(lambda v: 255 if v < seuil else 0)
+    return gris.getbbox() or (0, 0, image.width, image.height)
+
+
 def logo_leger():
-    """L'en-tête et le pied de page tirent un logo à leur taille, pas le
-    fichier de 266 Ko prévu pour la fiche d'établissement."""
+    """Deux logos, tirés du même fichier.
+
+    logo-entete.png : recadré sur le dessin, à la taille où il s'affiche. Le
+    fichier d'origine fait 266 Ko pour 180 px de large à l'écran.
+
+    logo-pied.png : le même, en blanc sur fond transparent. Le pied de page est
+    sombre, et la feuille de style y appliquait « brightness(0) invert(1) » à un
+    logo dont le fond est blanc opaque : le filtre repeignait le fond en blanc
+    aussi, et le pied de page affichait un carré blanc plein sur les 42 pages.
+    Un logo déjà blanc, à fond transparent, n'a plus besoin de filtre.
+    """
     source = IMAGES / "logo.png"
-    cible = IMAGES / "logo-entete.png"
-    if not source.exists() or not a_refaire(source, cible):
+    if not source.exists():
         return
 
-    with Image.open(source) as image:
-        image = image.convert("RGBA")
-        largeur = round(image.width * HAUTEUR_LOGO_ENTETE / image.height)
-        image.resize((largeur, HAUTEUR_LOGO_ENTETE), Image.LANCZOS).save(
-            cible, "PNG", optimize=True)
-    print(f"  logo-entete.png          {cible.stat().st_size // 1024} Ko")
+    with Image.open(source) as brut:
+        dessin = brut.convert("RGBA").crop(cadre_utile(brut))
+
+        largeur = round(dessin.width * HAUTEUR_LOGO_ENTETE / dessin.height)
+        entete = dessin.resize((largeur, HAUTEUR_LOGO_ENTETE), Image.LANCZOS)
+        entete.save(IMAGES / "logo-entete.png", "PNG", optimize=True)
+
+        # Le blanc devient transparent, le reste devient blanc : l'opacité suit
+        # la densité du trait, donc les bords restent nets.
+        densite = dessin.convert("L").point(lambda v: 255 - v)
+        pied = Image.new("RGBA", dessin.size, (255, 255, 255, 0))
+        pied.putalpha(densite)
+        pied.paste(Image.new("RGBA", dessin.size, (255, 255, 255, 255)), (0, 0), densite)
+        pied.resize((largeur, HAUTEUR_LOGO_ENTETE), Image.LANCZOS).save(
+            IMAGES / "logo-pied.png", "PNG", optimize=True)
+
+    for nom in ("logo-entete.png", "logo-pied.png"):
+        taille = Image.open(IMAGES / nom).size
+        print(f"  {nom:<24} {(IMAGES / nom).stat().st_size // 1024 or 1} Ko  "
+              f"{taille[0]}x{taille[1]}")
 
 
 # --------------------------------------------------------------------------- #

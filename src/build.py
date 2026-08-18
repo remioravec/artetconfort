@@ -243,7 +243,7 @@ def entete(pages, par_slug) -> str:
  <div class="container">
   <nav class="navbar">
    <a href="/" class="logo">
-    <picture><source srcset="/images/logo-entete.webp" type="image/webp"><img src="/images/logo-entete.png" alt="Art et Confort plombier chauffagiste Lens Béthune - logo" class="logo-img" width="180" height="48" fetchpriority="high" decoding="async"></picture>
+    <picture><source srcset="/images/logo-entete.webp" type="image/webp"><img src="/images/logo-entete.png" alt="Art et Confort plombier chauffagiste Lens Béthune - logo" class="logo-img" width="154" height="80" fetchpriority="high" decoding="async"></picture>
    </a>
 
    <button class="mobile-toggle" aria-label="Menu">
@@ -306,7 +306,7 @@ def pied(pages, par_slug) -> str:
   <div class="footer-grid">
    <div>
     <a href="/" class="logo" style="margin-bottom:1rem;">
-     <picture><source srcset="/images/logo-entete.webp" type="image/webp"><img src="/images/logo-entete.png" alt="Art et Confort - Plombier Chauffagiste" class="logo-img logo-img--footer" width="180" height="48" loading="lazy" decoding="async"></picture>
+     <picture><source srcset="/images/logo-pied.webp" type="image/webp"><img src="/images/logo-pied.png" alt="Art et Confort - Plombier Chauffagiste" class="logo-img logo-img--footer" width="154" height="80" loading="lazy" decoding="async"></picture>
     </a>
     <p>Votre artisan plombier chauffagiste certifié RGE à Lens et Béthune. Plus de 15 ans d'expérience au service de votre confort.</p>
     <div class="certif-badges" style="margin-top:1rem;">
@@ -549,10 +549,37 @@ LIENS_SILO = {
 sections_retirees: list[tuple[str, str]] = []
 
 
-def corps(page, table) -> str:
+APPEL_BANDEAU = f"""
+<div class="hero-cta">
+<a class="btn btn-orange" href="{TELEPHONE_LIEN}"><i class="fas fa-phone"></i> {TELEPHONE_AFFICHE}</a>
+<a class="btn btn-outline-white" href="%%CONTACT%%"><i class="fas fa-file-lines"></i> Demander un devis</a>
+</div>
+"""
+
+
+def appel_dans_le_bandeau(html: str, url_contact: str) -> str:
+    """Toute page doit proposer d'appeler sans avoir à faire défiler.
+
+    Cinq pages arrivaient avec un bandeau nu — un titre, une phrase, rien
+    d'autre. Sur mobile, le premier bouton se trouvait entre 4 300 et 6 500 px
+    plus bas. La pire était « Dépannage chauffage en urgence » : une page
+    d'urgence sans numéro à portée de pouce.
+
+    Le bandeau relève du gabarit, pas du texte : la règle vaut pour toutes les
+    pages, y compris celles qui seront écrites demain.
+    """
+    if "btn" in html or "hero" not in html:
+        return html
+    appel = APPEL_BANDEAU.replace("%%CONTACT%%", url_contact)
+    return re.sub(r"(\s*</div>\s*</section>\s*)$", appel + r"\1", html, count=1)
+
+
+def corps(page, table, url_contact="/contact/") -> str:
     morceaux = []
-    for section in page["sections"]:
+    for indice, section in enumerate(page["sections"]):
         html = section["html"]
+        if indice == 0:
+            html = appel_dans_le_bandeau(html, url_contact)
 
         consignes = PLACEHOLDER.findall(html)
         if consignes:
@@ -758,7 +785,7 @@ def rendre(page, site, pages, par_slug, table, entete_html, pied_html) -> str:
 {fil_visible(fil)}
 
 <main id="contenu">
-{corps(page, table)}
+{corps(page, table, par_slug['contact']['url'])}
 </main>
 
 {pied_html}
@@ -1296,6 +1323,71 @@ a.commune-link:hover {
 .footer-bottom a:hover,
 .footer-communes-list a:hover { color: var(--white); }
 .mobile-phone-sticky .sticky-devis { background: var(--blue-800); }  /* 3,8 → 7,8 */
+
+/* ---------- Le logo du pied de page ----------
+   La feuille historique repeint le logo du pied de page avec
+   « brightness(0) invert(1) ». Le filtre suppose un fond transparent ; celui du
+   logo est blanc et opaque, si bien qu'il repeignait le fond en blanc lui aussi
+   et que le pied de page affichait un carré blanc plein sur les 42 pages.
+   images/logo-pied.png est déjà blanc sur fond transparent : plus de filtre. */
+.footer .logo-img,
+.logo-img--footer { filter: none; }
+
+/* ---------- Cibles tactiles ----------
+   Relevé sur les 42 pages en mobile : le bouton du menu mesurait 30 × 30 px,
+   le fil d'Ariane 42 × 21, les puces de maillage 27 px de haut. En dessous de
+   44 px, un doigt vise à côté. Ce sont les liens qui mènent aux pages qui
+   signent : on ne les rate pas. */
+@media (max-width: 768px) {
+  .mobile-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fil-ariane ol { padding: .35rem 0; }
+  .fil-ariane li { min-height: 44px; align-items: center; }
+  .fil-ariane a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 .15rem;
+  }
+  .commune-link { min-height: 44px; padding: .6rem 1rem; }
+  .commune-links--inline .commune-link { min-height: 44px; padding: .5rem .85rem; }
+  .footer-links a,
+  .footer-communes-list a,
+  .footer-contact-item a,
+  .footer-bottom a,
+  .service-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .footer-links li { margin-bottom: 0; }
+  .footer-bottom p { line-height: 2.4; }
+  /* Les boutons des cartes — « En savoir plus », « Chaudière en panne » —
+     mesuraient 30 px de haut. Ce sont eux qui mènent aux pages de prestation. */
+  .btn-sm { min-height: 44px; }
+}
+
+/* ---------- Longueur de ligne ----------
+   Les réponses aux questions fréquentes couraient sur 97 caractères en
+   ordinateur ; au-delà de 85, l'œil perd le début de la ligne suivante. Le
+   reste du site tient déjà dans ses colonnes. */
+.accordion-content p,
+.accordion-content li,
+.accordion-body p,
+.accordion-body li,
+.faq-answer { max-width: 68ch; }
+
+/* Les paragraphes posés seuls dans une section couraient sur toute la largeur
+   du conteneur — jusqu'à 125 caractères. Les bandeaux sont exclus : leur texte
+   d'accroche est court et centré, il n'a pas ce défaut. */
+main section:not([class*="hero"]) > .container > p,
+main section:not([class*="hero"]) > .container > ul,
+main .page-content > p { max-width: 68ch; }
 
 @media (max-width: 640px) {
   .fil-ariane { font-size: .8125rem; }

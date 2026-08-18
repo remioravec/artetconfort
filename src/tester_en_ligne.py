@@ -95,8 +95,21 @@ def main():
             continue
         canonique = re.search(r'<link rel="canonical" href="([^"]+)"', corps)
         attendue = page["seo"]["canonical"]
-        verdict(bool(canonique) and canonique.group(1) == attendue, url,
-                f"canonique {canonique.group(1) if canonique else '(absente)'}, attendue {attendue}")
+        if not (canonique and canonique.group(1) == attendue):
+            verdict(False, url,
+                    f"canonique {canonique.group(1) if canonique else '(absente)'}, attendue {attendue}")
+            continue
+
+        # Un « u00e9 » à l'écran, c'est un accent perdu en route : WordPress
+        # retire les antislashes de ce qu'on range en base, et « é »
+        # devient « u00e9 ». Le fil d'Ariane en avait souffert.
+        #
+        # On ne regarde que ce qui s'affiche : dans un <script>, « é » est
+        # un échappement JSON parfaitement normal, et plusieurs extensions en
+        # écrivent. Le chercher là donnerait une alerte sur chaque page.
+        visible = re.sub(r"<script\b.*?</script>", " ", corps, flags=re.S | re.I)
+        accents = re.findall(r"(?<!\\)u00[0-9a-f]{2}", visible)
+        verdict(not accents, url, f"accent cassé à l'écran : {sorted(set(accents))[:3]}")
 
     print("\n3 · Le plan du site et le fichier robots")
     code, _, corps = appeler(base + "/sitemap.xml")

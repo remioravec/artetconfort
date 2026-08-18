@@ -332,6 +332,71 @@ a.commune-link:hover {
 .footer-communes-list a:hover { color: var(--white); }
 .mobile-phone-sticky .sticky-devis { background: var(--blue-800); }  /* 3,8 → 7,8 */
 
+/* ---------- Le logo du pied de page ----------
+   La feuille historique repeint le logo du pied de page avec
+   « brightness(0) invert(1) ». Le filtre suppose un fond transparent ; celui du
+   logo est blanc et opaque, si bien qu'il repeignait le fond en blanc lui aussi
+   et que le pied de page affichait un carré blanc plein sur les 42 pages.
+   images/logo-pied.png est déjà blanc sur fond transparent : plus de filtre. */
+.footer .logo-img,
+.logo-img--footer { filter: none; }
+
+/* ---------- Cibles tactiles ----------
+   Relevé sur les 42 pages en mobile : le bouton du menu mesurait 30 × 30 px,
+   le fil d'Ariane 42 × 21, les puces de maillage 27 px de haut. En dessous de
+   44 px, un doigt vise à côté. Ce sont les liens qui mènent aux pages qui
+   signent : on ne les rate pas. */
+@media (max-width: 768px) {
+  .mobile-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fil-ariane ol { padding: .35rem 0; }
+  .fil-ariane li { min-height: 44px; align-items: center; }
+  .fil-ariane a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 .15rem;
+  }
+  .commune-link { min-height: 44px; padding: .6rem 1rem; }
+  .commune-links--inline .commune-link { min-height: 44px; padding: .5rem .85rem; }
+  .footer-links a,
+  .footer-communes-list a,
+  .footer-contact-item a,
+  .footer-bottom a,
+  .service-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .footer-links li { margin-bottom: 0; }
+  .footer-bottom p { line-height: 2.4; }
+  /* Les boutons des cartes — « En savoir plus », « Chaudière en panne » —
+     mesuraient 30 px de haut. Ce sont eux qui mènent aux pages de prestation. */
+  .btn-sm { min-height: 44px; }
+}
+
+/* ---------- Longueur de ligne ----------
+   Les réponses aux questions fréquentes couraient sur 97 caractères en
+   ordinateur ; au-delà de 85, l'œil perd le début de la ligne suivante. Le
+   reste du site tient déjà dans ses colonnes. */
+.accordion-content p,
+.accordion-content li,
+.accordion-body p,
+.accordion-body li,
+.faq-answer { max-width: 68ch; }
+
+/* Les paragraphes posés seuls dans une section couraient sur toute la largeur
+   du conteneur — jusqu'à 125 caractères. Les bandeaux sont exclus : leur texte
+   d'accroche est court et centré, il n'a pas ce défaut. */
+main section:not([class*="hero"]) > .container > p,
+main section:not([class*="hero"]) > .container > ul,
+main .page-content > p { max-width: 68ch; }
+
 @media (max-width: 640px) {
   .fil-ariane { font-size: .8125rem; }
   .fil-ariane ol { padding: .7rem 0; }

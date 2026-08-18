@@ -125,7 +125,12 @@ function aec_poser_une_page($page, $parent)
     update_post_meta($id, '_aec_canonique', $page['canonique']);
     update_post_meta($id, '_aec_image_sociale', $page['image_sociale']);
     update_post_meta($id, '_aec_jsonld', $page['jsonld']);
-    update_post_meta($id, '_aec_fil', wp_json_encode($page['fil']));
+    // JSON_UNESCAPED_UNICODE n'est pas un détail de forme : sans lui, « Dépannage »
+    // est encodé é, et update_post_meta retire l'antislash au passage — il
+    // ne reste que « Du00e9pannage » dans le fil d'Ariane. Sans antislash dans la
+    // chaîne, il n'y a plus rien à retirer.
+    update_post_meta($id, '_aec_fil',
+        wp_json_encode($page['fil'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
     // Les mêmes champs sous les noms que lisent Rank Math et Yoast : si l'une
     // de ces extensions est installée un jour, le balisage est déjà en place.
