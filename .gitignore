@@ -4,3 +4,10 @@
 .DS_Store
 Thumbs.db
 node_modules/
+
+# Le paquet de l'extension est un livrable : il reste suivi.
+!wordpress-plugin/*.zip
+
+# Cache Python
+__pycache__/
+*.pyc

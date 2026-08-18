@@ -78,28 +78,100 @@ si l'un d'eux tombe — utilisable tel quel dans un contrôle automatique.
 
 ---
 
-## Pourquoi un site statique, et pas WordPress
+## L'extension WordPress
 
-`docs/migration-wordpress-LISEZ-MOI.md` décrivait un passage sous WordPress :
-sous-domaine, installation, thème enfant, extension SEO, extension de
-redirections, mot de passe d'application, puis un script poussant les 42 pages
-par l'API REST.
+Le domaine porte aujourd'hui un **WordPress vide** : l'ancien site statique a été
+remplacé par une installation neuve, et le site n'est plus en ligne. Pour le
+remettre debout sans accès au serveur, tout le site est livré sous forme
+d'**extension WordPress**, installable depuis wp-admin.
 
-Ce chemin n'a pas été pris, pour trois raisons :
+```bash
+python3 src/construire_plugin.py
+# → wordpress-plugin/art-et-confort/      l'extension, fichier par fichier
+# → wordpress-plugin/art-et-confort.zip   le paquet à téléverser
+```
 
-- **Le site est déjà statique et déjà déployé** par `git push`. Les 42 pages, leur
-  balisage et leurs données structurées sont produits ici sans dépendre d'un
-  hébergement PHP, d'une base de données ni d'extensions à maintenir.
-- **Il n'apporte rien au référencement.** Ce qui manquait au site — les pages de
-  commune, les canoniques, le fil d'Ariane balisé, les 43 redirections, le
-  maillage interne — est livré, mesuré, et contrôlé automatiquement.
-- **Il coûte plus cher à faire vivre.** Un WordPress, c'est des mises à jour, des
-  extensions, une surface d'attaque et une page dix fois plus lourde, pour un
-  artisan qui publie quelques pages par mois.
+### Installation
 
-Tout reste ouvert : `src/contenu.json` est le format d'entrée de
-`docs/push_wordpress.py`. Le jour où WordPress devient utile — un vrai blog tenu
-par l'artisan lui-même, par exemple — la migration part de ce même fichier.
+1. **Extensions → Ajouter → Téléverser une extension** → `art-et-confort.zip`
+2. **Installer**, puis **Activer**. Les 42 pages sont créées à l'activation.
+3. **Réglages → Permaliens** : vérifier « Titre de la publication », **Enregistrer**.
+4. Ouvrir le site.
+
+### Ce qu'elle pose
+
+| | |
+|---|---|
+| Les 42 pages | avec leur hiérarchie réelle : `/entretien/contrat-entretien-chaudiere/` |
+| Le balisage | titre et résumé Google page par page, balise canonique, aperçu réseaux |
+| Les données structurées | l'entreprise et sa note 5/5 sur 47 avis, le fil d'Ariane, la prestation, les questions fréquentes |
+| La charte | `style.css` et `gabarits.css`, l'en-tête, le pied de page, le menu |
+| Les redirections | les 43 anciennes URLs `/pages/x.html`, en 301 |
+| Le plan du site | à `/sitemap.xml`, l'adresse déjà déclarée dans la Search Console |
+| Le comptage | appels, clics devis, formulaires envoyés, par gabarit de page |
+
+Elle règle aussi les permaliens, la page d'accueil, le nom du site, et met à la
+corbeille la « Page d'exemple » que WordPress crée à l'installation.
+
+### Ce qu'elle ne fait pas
+
+**Désactiver ou supprimer l'extension n'efface pas les pages.** Elles restent en
+base avec leur contenu ; seuls l'habillage et le balisage s'arrêtent. C'est
+délibéré : un script de désinstallation qui efface le site est le meilleur moyen
+de le perdre sur une fausse manœuvre.
+
+### Ce qui a été vérifié
+
+L'extension a été installée et activée sur un WordPress 7.0.4 avec le thème
+Twenty Twenty-Five — la configuration exacte de la production :
+
+| | |
+|---|---|
+| Pages créées | 42, hiérarchie et URLs conformes |
+| Redirections | 43/43 en 301 vers la bonne URL |
+| Pages en 200 | 42/42, balise canonique conforme |
+| Plan du site | 42 URLs, servi directement à `/sitemap.xml` |
+| `<head>` | un seul titre, une seule canonique, un seul résumé, un seul bloc de données structurées |
+| Rendu | identique au site statique, au pixel |
+| Lighthouse | référencement 100, accessibilité 100, bonnes pratiques 96 |
+
+---
+
+## Deux façons de mettre ce site en ligne
+
+Le même `src/contenu.json` alimente deux sorties, toutes deux construites et
+contrôlées ici. Ce n'est pas une hésitation : ce sont deux hébergements
+différents pour le même site.
+
+### L'extension WordPress — la voie ouverte aujourd'hui
+
+C'est celle qui répond à la situation : `art-et-confort.com` porte un WordPress
+neuf et vide, et personne n'a besoin d'un accès au serveur pour la poser. Un
+téléversement dans wp-admin, une activation, et les 42 pages sont en ligne avec
+leur balisage. Le client peut ensuite modifier ses textes dans l'éditeur
+WordPress qu'il connaît.
+
+### Le site statique — plus rapide, moins d'entretien
+
+`src/build.py` produit le site complet en HTML à la racine du dépôt. Il se
+déploie par `git push` vers Hostinger, ne demande ni base de données ni
+extensions à tenir à jour, et gagne quelques points de performance sur chaque
+page. C'est la meilleure sortie sur le fond ; elle suppose de pouvoir écrire
+dans `public_html`, ce que WordPress occupe désormais.
+
+### Comment choisir
+
+| | extension WordPress | site statique |
+|---|---|---|
+| Mise en ligne | téléversement dans wp-admin | `git push` |
+| Accès serveur nécessaire | non | oui |
+| Le client modifie ses textes | dans l'éditeur WordPress | dans `src/contenu.json` |
+| À entretenir | cœur, thème, extensions | rien |
+| Performance mesurée | 83 | 88 |
+| Référencement mesuré | 100 | 100 |
+
+Les deux sortent de la même source et rendent la même page, au pixel. Passer de
+l'une à l'autre ne demande pas de réécrire le contenu.
 
 ---
 

@@ -17,6 +17,19 @@ disparaît à la génération suivante.
 la faire modifier par un script.** Ce qu'il faut ajouter ou corriger passe par
 `css/gabarits.css`, qui se charge après elle.
 
+## Deux sorties, une source
+
+`src/contenu.json` alimente deux choses :
+
+```bash
+python3 src/build.py --check         # le site statique, à la racine du dépôt
+python3 src/construire_plugin.py     # l'extension WordPress, dans wordpress-plugin/
+```
+
+Après toute modification du contenu ou du générateur, **relancer les deux** :
+l'extension embarque le rendu produit par `build.py`, elle se désynchronise
+sinon.
+
 ## Toujours générer et contrôler avant de pousser
 
 ```bash
