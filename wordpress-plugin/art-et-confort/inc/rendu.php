@@ -104,6 +104,12 @@ add_action('wp_head', function () {
         sprintf('<meta name="twitter:image" content="%s">', esc_url($image)),
         '<link rel="preconnect" href="https://fonts.googleapis.com">',
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+        sprintf('<link rel="icon" href="%s/images/favicon.ico" sizes="any">', AEC_ASSETS),
+        sprintf('<link rel="icon" type="image/png" sizes="32x32" href="%s/images/favicon-32.png">', AEC_ASSETS),
+        sprintf('<link rel="icon" type="image/png" sizes="16x16" href="%s/images/favicon-16.png">', AEC_ASSETS),
+        sprintf('<link rel="apple-touch-icon" sizes="180x180" href="%s/images/apple-touch-icon.png">', AEC_ASSETS),
+        sprintf('<link rel="manifest" href="%s">', esc_url(home_url('/site.webmanifest'))),
+        '<meta name="theme-color" content="#0490ac">',
     ];
 
     echo "\n" . implode("\n", $lignes) . "\n";

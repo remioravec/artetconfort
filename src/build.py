@@ -740,8 +740,12 @@ def rendre(page, site, pages, par_slug, table, entete_html, pied_html) -> str:
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all';this.onload=null">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
-<link rel="icon" type="image/png" href="/images/favicon.png">
-<link rel="apple-touch-icon" href="/images/favicon.png">
+<link rel="icon" href="/images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0490ac">
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/gabarits.css">
 
@@ -918,8 +922,12 @@ def ecrire_404(entete_html, pied_html, par_slug):
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all';this.onload=null">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
-<link rel="icon" type="image/png" href="/images/favicon.png">
-<link rel="apple-touch-icon" href="/images/favicon.png">
+<link rel="icon" href="/images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0490ac">
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/gabarits.css">
 </head>
@@ -1390,7 +1398,8 @@ def classes_sans_style(pages):
 def controler(pages):
     problemes = []
     urls_connues = {p["url"] for p in pages}
-    urls_connues |= {"/", "/sitemap.xml", "/robots.txt", "/404.html", "/contact.php"}
+    urls_connues |= {"/", "/sitemap.xml", "/robots.txt", "/404.html", "/contact.php",
+                     "/site.webmanifest"}
     canoniques = {}
 
     for page in pages:

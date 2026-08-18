@@ -1,0 +1,23 @@
+{
+ "name": "Art et Confort — plombier chauffagiste",
+ "short_name": "Art et Confort",
+ "description": "Plombier chauffagiste certifié RGE à Lens et Béthune.",
+ "start_url": "/",
+ "display": "browser",
+ "background_color": "#ffffff",
+ "theme_color": "#0490ac",
+ "lang": "fr-FR",
+ "icons": [
+  {
+   "src": "/images/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/images/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

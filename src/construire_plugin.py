@@ -36,7 +36,7 @@ RACINE = Path(__file__).resolve().parent.parent
 SORTIE = RACINE / "wordpress-plugin"
 PLUGIN = SORTIE / "art-et-confort"
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 # Dans WordPress, les fichiers ne sont plus servis depuis la racine du site mais
 # depuis le répertoire de l'extension. On remplace donc les chemins par un jeton
@@ -459,6 +459,12 @@ add_action('wp_head', function () {
         sprintf('<meta name="twitter:image" content="%s">', esc_url($image)),
         '<link rel="preconnect" href="https://fonts.googleapis.com">',
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+        sprintf('<link rel="icon" href="%s/images/favicon.ico" sizes="any">', AEC_ASSETS),
+        sprintf('<link rel="icon" type="image/png" sizes="32x32" href="%s/images/favicon-32.png">', AEC_ASSETS),
+        sprintf('<link rel="icon" type="image/png" sizes="16x16" href="%s/images/favicon-16.png">', AEC_ASSETS),
+        sprintf('<link rel="apple-touch-icon" sizes="180x180" href="%s/images/apple-touch-icon.png">', AEC_ASSETS),
+        sprintf('<link rel="manifest" href="%s">', esc_url(home_url('/site.webmanifest'))),
+        '<meta name="theme-color" content="#0490ac">',
     ];
 
     echo "\\n" . implode("\\n", $lignes) . "\\n";
@@ -682,6 +688,76 @@ add_action('template_redirect', function () {
 
 /** Le plan natif de WordPress ferait doublon avec le nôtre. */
 add_filter('wp_sitemaps_enabled', '__return_false');
+
+/**
+ * L'icône d'onglet et le manifeste, servis à la racine du domaine.
+ *
+ * Les balises <link> du <head> suffisent aux navigateurs récents, mais deux
+ * requêtes partent quand même vers la racine, sans lire la page :
+ * /favicon.ico, demandé d'office par tous les navigateurs, et
+ * /site.webmanifest, que réclament les téléphones. Sans ces deux réponses, le
+ * site renvoie une 404 à chaque visite — invisible pour l'internaute, mais
+ * bien réelle dans les journaux et dans les outils de mesure.
+ */
+add_action('template_redirect', function () {
+    $demande = strtok($_SERVER['REQUEST_URI'] ?? '', '?');
+    $demande = '/' . ltrim((string) $demande, '/');
+
+    if ($demande === '/favicon.ico') {
+        aec_servir(AEC_CHEMIN . 'assets/images/favicon.ico', 'image/x-icon');
+    }
+
+    if ($demande === '/site.webmanifest') {
+        // Écrit ici plutôt que servi depuis un fichier : les icônes vivent dans
+        // le répertoire de l'extension, dont l'adresse n'est connue qu'à
+        // l'exécution.
+        // WordPress a déjà classé la demande en 404 : on rétablit le 200, sans
+        // quoi le manifeste serait servi avec un code d'erreur.
+        status_header(200);
+        nocache_headers_remove();
+        header('Content-Type: application/manifest+json; charset=UTF-8');
+        header('Cache-Control: public, max-age=604800');
+        echo wp_json_encode([
+            'name'             => 'Art et Confort — plombier chauffagiste',
+            'short_name'       => 'Art et Confort',
+            'description'      => 'Plombier chauffagiste certifié RGE à Lens et Béthune.',
+            'start_url'        => home_url('/'),
+            'display'          => 'browser',
+            'background_color' => '#ffffff',
+            'theme_color'      => '#0490ac',
+            'lang'             => 'fr-FR',
+            'icons'            => [
+                ['src' => AEC_ASSETS . '/images/icone-192.png',
+                 'sizes' => '192x192', 'type' => 'image/png'],
+                ['src' => AEC_ASSETS . '/images/icone-512.png',
+                 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable'],
+            ],
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+}, 0);
+
+/** WordPress pose des en-têtes « ne pas mettre en cache » sur ses 404. */
+function nocache_headers_remove()
+{
+    header_remove('Expires');
+    header_remove('Cache-Control');
+    header_remove('Pragma');
+}
+
+function aec_servir($chemin, $type)
+{
+    if (!file_exists($chemin)) {
+        return;
+    }
+    status_header(200);
+    nocache_headers_remove();
+    header('Content-Type: ' . $type);
+    header('Content-Length: ' . filesize($chemin));
+    header('Cache-Control: public, max-age=604800');
+    readfile($chemin);
+    exit;
+}
 
 /** robots.txt annonce le bon plan. */
 add_filter('robots_txt', function ($sortie) {

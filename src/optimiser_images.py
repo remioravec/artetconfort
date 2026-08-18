@@ -23,11 +23,12 @@ Relançable : les fichiers déjà à jour ne sont pas recalculés.
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageDraw, ImageFilter
 except ImportError:
     sys.exit("Pillow est nécessaire : pip install Pillow")
 
@@ -37,12 +38,16 @@ IMAGES = RACINE / "images"
 QUALITE_WEBP = 82
 LARGEUR_MAX = 1600          # au-delà, aucune page du site n'affiche l'image en entier
 HAUTEUR_LOGO_ENTETE = 96    # 48 px d'affichage, en double densité
-TAILLE_ICONE = 180          # icône d'onglet et raccourci mobile
 
 # Sur ces photos-là, le JPEG d'origine est déjà bien compressé : le WebP en
 # ressort plus lourd. En dessous de ce gain, on garde l'original seul — un
 # fichier de plus qui ne fait rien gagner n'a rien à faire en ligne.
 GAIN_MINIMAL = 8            # en pourcentage
+
+# Les icônes d'onglet sont déclarées en PNG dans les balises <link> : aucun
+# navigateur n'ira chercher leur version WebP. On ne la produit pas.
+SANS_WEBP = {"favicon-16.png", "favicon-32.png", "apple-touch-icon.png",
+             "icone-192.png", "icone-512.png"}
 
 
 def a_refaire(source: Path, cible: Path) -> bool:
@@ -74,29 +79,119 @@ def logo_leger():
     """L'en-tête et le pied de page tirent un logo à leur taille, pas le
     fichier de 266 Ko prévu pour la fiche d'établissement."""
     source = IMAGES / "logo.png"
-    if not source.exists():
+    cible = IMAGES / "logo-entete.png"
+    if not source.exists() or not a_refaire(source, cible):
         return
 
-    for nom, hauteur in (("logo-entete.png", HAUTEUR_LOGO_ENTETE), ("favicon.png", TAILLE_ICONE)):
-        cible = IMAGES / nom
-        if not a_refaire(source, cible):
-            continue
-        with Image.open(source) as image:
-            image = image.convert("RGBA")
-            largeur = round(image.width * hauteur / image.height)
-            if nom == "favicon.png":
-                largeur = hauteur = TAILLE_ICONE
-                image = image.copy()
-                image.thumbnail((TAILLE_ICONE, TAILLE_ICONE), Image.LANCZOS)
-            else:
-                image = image.resize((largeur, hauteur), Image.LANCZOS)
-            image.save(cible, "PNG", optimize=True)
-        print(f"  {nom:<24} {cible.stat().st_size // 1024} Ko")
+    with Image.open(source) as image:
+        image = image.convert("RGBA")
+        largeur = round(image.width * HAUTEUR_LOGO_ENTETE / image.height)
+        image.resize((largeur, HAUTEUR_LOGO_ENTETE), Image.LANCZOS).save(
+            cible, "PNG", optimize=True)
+    print(f"  logo-entete.png          {cible.stat().st_size // 1024} Ko")
+
+
+# --------------------------------------------------------------------------- #
+# L'icône d'onglet
+# --------------------------------------------------------------------------- #
+
+TEAL = (4, 144, 172)        # --blue-600 de la charte
+
+# Le logo est un mot écrit sur fond blanc : réduit à 16 px, il ne donne qu'une
+# tache grise. On garde la seule chose qui tienne à cette taille — la vague — et
+# on la pose en blanc sur une tuile aux couleurs de la marque. La tuile est ce
+# qui rend l'icône lisible aussi bien sur un onglet clair que sur un onglet
+# sombre : un mark transparent disparaîtrait sur l'un des deux.
+DECOUPE_VAGUE = (0.14, 0.24, 0.78, 0.50)   # en proportion du logo
+PART_DE_LA_TUILE = 0.76                    # largeur occupée par la vague
+RAYON = 0.22                               # coins arrondis
+
+
+def masque_de_la_vague():
+    source = Image.open(IMAGES / "logo.png").convert("RGB")
+    largeur, hauteur = source.size
+    g, h, d, b = DECOUPE_VAGUE
+    vague = source.crop((int(largeur * g), int(hauteur * h),
+                         int(largeur * d), int(hauteur * b)))
+
+    # Tout ce qui n'est pas blanc appartient à la vague.
+    masque = vague.convert("L").point(lambda v: 255 if v < 225 else 0).convert("L")
+    return masque.crop(masque.getbbox())
+
+
+def icone(masque, taille: int, epaissir: int = 0) -> Image.Image:
+    """La tuile, dessinée huit fois trop grand puis réduite : les bords sont
+    nets et la vague ne bave pas."""
+    grand = taille * 8
+    carte = Image.new("RGBA", (grand, grand), (0, 0, 0, 0))
+    ImageDraw.Draw(carte).rounded_rectangle(
+        [0, 0, grand - 1, grand - 1], radius=int(grand * RAYON), fill=TEAL + (255,))
+
+    large = int(grand * PART_DE_LA_TUILE)
+    haut = max(1, round(masque.height * large / masque.width))
+    forme = masque.resize((large, haut), Image.LANCZOS)
+    if epaissir:
+        forme = forme.filter(ImageFilter.MaxFilter(epaissir))
+
+    blanc = Image.new("RGBA", (large, haut), (255, 255, 255, 255))
+    carte.paste(blanc, ((grand - large) // 2, (grand - haut) // 2), forme)
+
+    return carte.resize((taille, taille), Image.LANCZOS)
+
+
+def jeu_dicones():
+    """Les cinq fichiers que réclament les navigateurs et les téléphones, plus
+    le manifeste qui les déclare."""
+    masque = masque_de_la_vague()
+
+    # En 16 px, le trait de la vague passe sous le pixel : on l'épaissit un peu.
+    # Au-delà, il se tient tout seul.
+    fichiers = {
+        "favicon-16.png": icone(masque, 16, epaissir=9),
+        "favicon-32.png": icone(masque, 32),
+        "apple-touch-icon.png": icone(masque, 180),
+        "icone-192.png": icone(masque, 192),
+        "icone-512.png": icone(masque, 512),
+    }
+    for nom, image in fichiers.items():
+        image.save(IMAGES / nom, "PNG", optimize=True)
+        print(f"  {nom:<24} {(IMAGES / nom).stat().st_size // 1024 or 1} Ko")
+
+    # favicon.ico porte les trois tailles que réclament les vieux navigateurs et
+    # les favoris du bureau. C'est aussi le fichier que le navigateur demande de
+    # lui-même à la racine du domaine.
+    ico = IMAGES / "favicon.ico"
+    icone(masque, 48).save(ico, "ICO", sizes=[(16, 16), (32, 32), (48, 48)])
+    print(f"  {'favicon.ico':<24} {ico.stat().st_size // 1024 or 1} Ko  (16, 32 et 48 px)")
+
+
+def manifeste(chemin_base: str = "/images"):
+    """Le manifeste : ce que voit un téléphone qui ajoute le site à son écran."""
+    return json.dumps({
+        "name": "Art et Confort — plombier chauffagiste",
+        "short_name": "Art et Confort",
+        "description": "Plombier chauffagiste certifié RGE à Lens et Béthune.",
+        "start_url": "/",
+        "display": "browser",
+        "background_color": "#ffffff",
+        "theme_color": "#0490ac",
+        "lang": "fr-FR",
+        "icons": [
+            {"src": f"{chemin_base}/icone-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": f"{chemin_base}/icone-512.png", "sizes": "512x512", "type": "image/png",
+             "purpose": "any maskable"},
+        ],
+    }, ensure_ascii=False, indent=1)
 
 
 def main():
     if not IMAGES.is_dir():
         sys.exit(f"{IMAGES} introuvable")
+
+    print("Icône d'onglet :")
+    jeu_dicones()
+    (RACINE / "site.webmanifest").write_text(manifeste(), encoding="utf-8")
+    print("  site.webmanifest écrit")
 
     print("Logo :")
     logo_leger()
@@ -106,6 +201,8 @@ def main():
     faits = ignores = 0
     for source in sorted(IMAGES.iterdir()):
         if source.suffix.lower() not in (".jpg", ".jpeg", ".png"):
+            continue
+        if source.name in SANS_WEBP:
             continue
         resultat = en_webp(source)
         if resultat is None:
