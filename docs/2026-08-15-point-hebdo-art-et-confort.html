@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art et Confort — point hebdo · semaine du 11 août 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --action:#1a73e8;--focus:#aecbfa;--surface:#f8f9fa;--surface-2:#f1f3f4;
+  --ink:#1f1f1f;--ink-2:#5f6368;--line:#e8eaed;
+  --green-soft:#e6f4ea;--green-ink:#1e8e3e;--amber:#b06000;--amber-soft:#feefc3;
+  --blue-soft:#e8f0fe;--red-soft:#fce8e6;--red-ink:#c5221f;
+  --display:'Google Sans Flex','Google Sans','Product Sans','Roboto',system-ui,Arial,sans-serif;
+  --body:'Roboto',system-ui,'Segoe UI',Arial,sans-serif;
+  --mono:'Roboto Mono',ui-monospace,Menlo,monospace;
+  --r-card:28px;--r-md:16px;--r-pill:999px;
+  --shadow:0 1px 2px rgba(60,64,67,.08),0 1px 3px rgba(60,64,67,.06);
+  --ease:cubic-bezier(.65,0,.2,1);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.012em;margin:0;font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 20px 70px;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:26px 30px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.4px;font-weight:500;border-radius:var(--r-pill);padding:4px 10px;white-space:nowrap}
+.chip.ok{background:var(--green-soft);color:var(--green-ink)}.chip.mid{background:var(--amber-soft);color:var(--amber)}
+.chip.bad{background:var(--red-soft);color:var(--red-ink)}.chip.blue{background:var(--blue-soft);color:var(--action)}
+.chip.off{background:var(--surface-2);color:var(--ink-2)}
+.st{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.st .ic{border-radius:10px;display:grid;place-items:center;width:34px;height:34px;flex:0 0 auto}
+.ic.b{background:var(--blue-soft)}.ic.g{background:var(--green-soft)}.ic.a{background:var(--amber-soft)}.ic.r{background:var(--red-soft)}
+.st h2{font-size:18px}.st .r{margin-left:auto;display:flex;gap:8px}
+.note{font-size:12.8px;color:var(--ink-2);margin:14px 0 0;line-height:1.55}.note b{color:var(--ink);font-weight:500}
+.sec{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);padding:12px 6px 0}
+.phase{font-family:var(--mono);font-size:9.6px;letter-spacing:.12em;text-transform:uppercase;color:var(--action);background:var(--blue-soft);border-radius:var(--r-pill);padding:4px 12px;display:inline-block;margin-bottom:12px}
+.phase.act{color:var(--green-ink);background:var(--green-soft)}
+/* tuiles */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.kpi{background:var(--surface);border-radius:var(--r-md);padding:18px 20px}
+.kpi.hero{background:var(--blue-soft)}.kpi.warn{background:var(--red-soft)}
+.kpi .v{font-family:var(--display);font-weight:600;font-size:30px;line-height:1.05}
+.kpi.hero .v{color:var(--action)}.kpi.warn .v{color:var(--red-ink)}
+.kpi .l{font-size:12.2px;color:var(--ink-2);margin-top:5px;line-height:1.4}
+/* verdicts (cartes d'analyse) */
+.verdict{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.vb{border-radius:var(--r-md);padding:17px 19px}
+.vb.up{background:var(--green-soft)}.vb.down{background:var(--red-soft)}.vb.neu{background:var(--surface)}.vb.blue{background:var(--blue-soft)}
+.vb .t{font-family:var(--display);font-weight:600;font-size:14.6px;margin-bottom:5px}
+.vb.up .t{color:var(--green-ink)}.vb.down .t{color:var(--red-ink)}.vb.blue .t{color:var(--action)}
+.vb .d{font-size:12.8px;color:var(--ink-2);line-height:1.5}.vb .d b{color:var(--ink);font-weight:500}
+/* accordéon — composant signature */
+details.acc{border:1px solid var(--line);border-radius:var(--r-md);background:#fff;margin-top:10px;overflow:hidden}
+details.acc summary{display:flex;align-items:center;gap:10px;padding:15px 18px;cursor:pointer;list-style:none;font-family:var(--display);font-weight:500;font-size:14.4px;transition:background .15s}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:hover{background:var(--surface)}
+details.acc .chev{margin-left:auto;color:var(--ink-2);font-size:18px;transition:transform .22s var(--ease)}
+details.acc[open] .chev{transform:rotate(90deg)}
+details.acc[open] summary{border-bottom:1px solid var(--line);background:var(--surface)}
+.acc-body{padding:6px 18px 18px;overflow-x:auto}
+/* tableaux (dans les accordéons) */
+.tb{width:100%;border-collapse:collapse;font-size:13.4px;min-width:640px}
+.tb th{font-family:var(--mono);font-size:9.6px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);font-weight:500}
+.tb td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tb tr:last-child td{border-bottom:0}
+.tb td.pg{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.tb td.num{font-family:var(--display);font-weight:600}
+/* 20/80 final */
+.final{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.fcol{border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px}
+.fcol .h{font-family:var(--display);font-weight:600;font-size:14px;margin-bottom:10px}
+.fcol ol{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2)}
+.fcol li{margin-bottom:8px;line-height:1.45}.fcol li b{color:var(--ink);font-weight:500}
+@media(max-width:860px){.kpis,.verdict,.final{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.kpis,.verdict,.final{grid-template-columns:1fr}}
+
+.wrap{max-width:1080px}
+.hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hd h1{font-size:21px}
+.tg{display:inline-flex;background:var(--surface-2);border-radius:var(--r-pill);padding:3px;margin-left:auto}
+.tg button{border:0;background:transparent;font:inherit;font-size:12.4px;font-weight:500;padding:6px 14px;border-radius:var(--r-pill);cursor:pointer;color:var(--ink-2);font-family:var(--display)}
+.tg button[aria-pressed=true]{background:#fff;color:var(--action);box-shadow:var(--shadow)}
+.pos{font-family:var(--display);font-weight:600}
+.pos.none{font-weight:400;color:var(--ink-2);font-size:12.4px}
+.d{font-family:var(--display);font-weight:600;color:var(--ink-2);text-align:center}
+.lec{font-size:12.4px;color:var(--ink-2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.two h4{font-family:var(--display);font-size:12.6px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin:6px 0 10px;font-weight:500}
+ul.fl{margin:0;padding-left:18px;font-size:13.2px;line-height:1.6}
+ul.fl li{margin-bottom:6px}
+ul.fl li::marker{color:var(--green-ink)}
+ul.fl.next li::marker{color:var(--action)}
+li.rien{list-style:none;margin-left:-18px;color:var(--ink-2);font-style:italic}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--action)}
+.nm{background:var(--surface);border-radius:var(--r-md);padding:20px;display:flex;gap:16px;align-items:center}
+.nm .big{font-family:var(--display);font-size:26px;font-weight:600;color:var(--ink-2)}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+
+<div class="card hd">
+ <svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="#4285F4" stroke-width="7" stroke-dasharray="40 80" stroke-linecap="round"/><circle cx="24" cy="24" r="19" fill="none" stroke="#34A853" stroke-width="7" stroke-dasharray="40 80" stroke-dashoffset="-40" stroke-linecap="round"/><circle cx="24" cy="24" r="19" fill="none" stroke="#FBBC04" stroke-width="7" stroke-dasharray="40 80" stroke-dashoffset="-80" stroke-linecap="round"/></svg>
+ <div><h1>Art et Confort — point hebdo</h1>
+ <div style="font-size:13px;color:var(--ink-2);margin-top:2px">Semaine du 11 au 15 août 2026</div></div>
+ <span class="chip blue" style="margin-left:auto">Semaine 1</span>
+</div>
+
+<div class="card">
+ <div class="kpis">
+  <div class="kpi hero"><div class="v">+10</div><div class="l">pages en ligne — 32 → 42</div></div>
+  <div class="kpi hero"><div class="v">42 / 42</div><div class="l">titres et résumés désormais affichés en entier sur Google</div></div>
+  <div class="kpi"><div class="v">9</div><div class="l">chantiers techniques terminés sur 19</div></div>
+  <div class="kpi warn"><div class="v">0</div><div class="l">jour de recul : les positions se mesurent à partir de la semaine prochaine</div></div>
+ </div>
+</div>
+
+<div class="sec">1 · Analyse</div>
+
+<div class="card">
+ <div class="st"><div class="ic b">📈</div><h2>Demandes de devis</h2>
+  <div class="tg" role="group" aria-label="Période">
+   <button aria-pressed="true" onclick="per(this,'1 semaine')">1 semaine</button>
+   <button aria-pressed="false" onclick="per(this,'1 mois')">1 mois</button>
+   <button aria-pressed="false" onclick="per(this,'3 mois')">3 mois</button>
+  </div></div>
+ <div class="nm">
+  <div class="big">non mesuré</div>
+  <div style="font-size:13px;color:var(--ink-2)">Le suivi des demandes de devis n'est pas encore posé et les accès Search Console et Analytics ne sont pas ouverts. Les deux sont dans le plan de cette semaine, en première ligne. <b style="color:var(--ink)">Tant qu'ils ne sont pas actifs, aucun chiffre de trafic ne peut être affiché ici.</b></div>
+ </div>
+ <p class="note"><b>Correction assumée :</b> le suivi des devis était planifié en décembre dans le plan remis le 15 août. Il est remonté au premier mois — mesurer neuf mois de production après coup n'aurait servi à rien.</p>
+</div>
+
+<div class="card">
+ <div class="st"><div class="ic a">📊</div><h2>Positions — point de départ</h2>
+  <div class="r"><span class="chip off">relevé du 15/08/2026</span></div></div>
+ <table class="tb"><thead><tr><th>Recherche</th><th>Page</th><th>Rech./mois</th><th>S-1</th><th>S</th><th>Δ semaine</th><th>Δ <span id="pl">1 semaine</span></th><th>Contexte</th></tr></thead>
+ <tbody><tr><td>plombier lens</td><td class="pg">/pages/plombier-lens-bethune.html</td><td class="num">390</td><td><span class="pos none">non positionné</span></td><td><span class="pos none">non positionné</span></td>
+<td class="d">—</td><td class="d per">—</td><td class="lec">pack local rangs 2-3-4</td></tr><tr><td>chauffagiste lens</td><td class="pg">/pages/installation.html</td><td class="num">170</td><td><span class="pos none">non positionné</span></td><td><span class="pos none">non positionné</span></td>
+<td class="d">—</td><td class="d per">—</td><td class="lec">pack local</td></tr><tr><td>plombier bethune</td><td class="pg">/pages/plombier-lens-bethune.html</td><td class="num">170</td><td><span class="pos none">non positionné</span></td><td><span class="pos none">non positionné</span></td>
+<td class="d">—</td><td class="d per">—</td><td class="lec">pack local</td></tr><tr><td>plombier arras</td><td class="pg">/pages/zone-intervention.html</td><td class="num">590</td><td><span class="pos none">non positionné</span></td><td><span class="pos none">non positionné</span></td>
+<td class="d">—</td><td class="d per">—</td><td class="lec">non relevé en direct</td></tr><tr><td>chauffagiste arras</td><td class="pg">/pages/installation.html</td><td class="num">390</td><td><span class="pos none">non positionné</span></td><td><span class="pos none">non positionné</span></td>
+<td class="d">—</td><td class="d per">—</td><td class="lec">non relevé en direct</td></tr><tr><td>entretien chaudiere lens</td><td class="pg">/pages/contrat-entretien-chaudiere.html</td><td class="num">10</td><td><span class="pos none">non positionné</span></td><td><span class="pos none">non positionné</span></td>
+<td class="d">—</td><td class="d per">—</td><td class="lec">pack local rangs 1-2-3</td></tr><tr><td>ramonage lens</td><td class="pg">/pages/ramonage-poeles-inserts.html</td><td class="num">90</td><td><span class="pos none">non positionné</span></td><td><span class="pos none">non positionné</span></td>
+<td class="d">—</td><td class="d per">—</td><td class="lec">page était invisible jusqu'au 15/08</td></tr><tr><td>plombier wingles</td><td class="pg">/pages/plombier-chauffagiste-wingles.html</td><td class="num">20</td><td><span class="pos none">non positionné</span></td><td><span class="pos none">non positionné</span></td>
+<td class="d">—</td><td class="d per">—</td><td class="lec">page créée le 15/08</td></tr><tr><td>chauffagiste wingles</td><td class="pg">/pages/plombier-chauffagiste-wingles.html</td><td class="num">10</td><td><span class="pos none">non positionné</span></td><td><span class="pos none">non positionné</span></td>
+<td class="d">—</td><td class="d per">—</td><td class="lec">page créée le 15/08 · pas de pack local</td></tr><tr><td>plombier douvrin</td><td class="pg">/pages/plombier-chauffagiste-douvrin.html</td><td class="num">20</td><td><span class="pos none">non positionné</span></td><td><span class="pos none">non positionné</span></td>
+<td class="d">—</td><td class="d per">—</td><td class="lec">page créée le 15/08</td></tr><tr><td>plombier la bassee</td><td class="pg">/pages/plombier-chauffagiste-la-bassee.html</td><td class="num">10</td><td><span class="pos none">non positionné</span></td><td><span class="pos none">non positionné</span></td>
+<td class="d">—</td><td class="d per">—</td><td class="lec">page créée le 15/08</td></tr><tr><td>essars chauff</td><td class="pg">/</td><td class="num">110</td><td><span class="pos">54</span></td><td><span class="pos">54</span></td>
+<td class="d">—</td><td class="d per">—</td><td class="lec">seule requête où le site était présent</td></tr><tr><td>essars chauffe</td><td class="pg">/</td><td class="num">110</td><td><span class="pos">58</span></td><td><span class="pos">58</span></td>
+<td class="d">—</td><td class="d per">—</td><td class="lec">seule requête où le site était présent</td></tr></tbody></table>
+ <p class="note"><b>Rien livré avant cette semaine — on observe.</b> Le site n'était présent que sur deux recherches, en positions 54 et 58. Ce tableau est la référence : c'est à partir de la semaine prochaine que les écarts deviennent lisibles. Les onze premières lignes sont les recherches de l'arbre, les deux dernières l'existant.</p>
+</div>
+
+<div class="sec">2 · Plan d'action</div>
+
+<div class="card">
+ <div class="st"><div class="ic g">✅</div><h2>Ce qui a avancé, et ce qui suit</h2></div>
+ <details class="acc" open>
+ <summary><span class="acc-t">Contenu</span><span class="chip ok">12 faits</span><span class="chip off">4 à venir</span><span class="chev">›</span></summary>
+ <div class="acc-body"><div class="two">
+  <div><h4>Fait cette semaine</h4><ul class="fl"><li>plombier chauffagiste Wingles</li><li>plombier chauffagiste Douvrin</li><li>plombier chauffagiste Auchy-les-Mines</li><li>plombier chauffagiste La Bassée</li><li>plombier chauffagiste Billy-Berclau</li><li>plombier chauffagiste Haisnes</li><li>plombier chauffagiste Violaines</li><li>plombier chauffagiste Cuinchy</li><li>plombier chauffagiste Vermelles</li><li>plombier chauffagiste Cambrin</li><li>plombier chauffagiste Labourse</li><li>plombier chauffagiste Sailly-Labourse</li></ul></div>
+  <div><h4>Semaine prochaine</h4><ul class="fl next"><li>Rédiger les 3 chantiers réels par commune (12 communes) — à fournir par vous</li><li>plombier chauffagiste Harnes</li><li>plombier chauffagiste Bully-les-Mines</li><li>plombier chauffagiste Nœux-les-Mines</li></ul></div>
+ </div></div></details>
+ <details class="acc" >
+ <summary><span class="acc-t">Technique</span><span class="chip ok">9 faits</span><span class="chip off">4 à venir</span><span class="chev">›</span></summary>
+ <div class="acc-body"><div class="two">
+  <div><h4>Fait cette semaine</h4><ul class="fl"><li>Corriger les 32 balises titre</li><li>Corriger les 32 résumés Google</li><li>Rebrancher les 4 pages invisibles</li><li>Poser les balises canoniques</li><li>Poser le fil d'Ariane balisé</li><li>Compléter les données structurées par gabarit</li><li>Fusionner les 2 paires de pages en double</li><li>Remettre les liens internes au service des pages qui signent</li><li>Créer le gabarit de page par commune</li></ul></div>
+  <div><h4>Semaine prochaine</h4><ul class="fl next"><li>Ouvrir les accès Search Console et Analytics</li><li>Écrire un contenu distinct par commune</li><li>Mettre l'archive en ligne sur l'hébergement et vider le cache</li><li>Renvoyer le plan du site dans Search Console et demander l'indexation des 12 pages</li></ul></div>
+ </div></div></details>
+ <details class="acc" >
+ <summary><span class="acc-t">Notoriété</span><span class="chip ok">0 faits</span><span class="chip off">3 à venir</span><span class="chev">›</span></summary>
+ <div class="acc-body"><div class="two">
+  <div><h4>Fait cette semaine</h4><ul class="fl"><li class='rien'>Rien cette semaine</li></ul></div>
+  <div><h4>Semaine prochaine</h4><ul class="fl next"><li>Revendicable · infonet.fr — ancre « leur artisan plombier chauffagiste à Auchy-les-Mines »</li><li>Revendicable · fr.mappy.com — ancre « voir leur fiche de plombier chauffagiste dans le Pas-de-Calais »</li><li>Revendicable · effy.fr — ancre « un installateur certifié RGE sur le secteur de Lens »</li></ul></div>
+ </div></div></details>
+ <p class="note" style="margin-top:14px"><b>Notoriété — rien cette semaine.</b> Les trois premiers liens sont des fiches gratuites à réclamer : Infonet, Mappy et Effy. Aucun achat n'est engagé.</p>
+ <p class="note"><b>⚠️ À signaler :</b> cinq liens sont apparus vers votre site le 5 août avec un texte de lien qui est une annonce de vente de liens. Nous les surveillons. Si vous avez acheté des liens récemment, dites-le nous.</p>
+</div>
+
+<div class="card" style="text-align:center">
+ <p style="font-family:var(--display);font-weight:600;font-size:15px;margin:0">Prochain point : vendredi 22 août 2026.</p>
+</div>
+
+</div>
+<script>
+function per(b,l){
+ b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+ b.setAttribute('aria-pressed','true');
+ document.getElementById('pl').textContent=l;
+ document.querySelectorAll('td.d.per').forEach(td=>td.textContent='—');
+}
+</script>
+</body></html>

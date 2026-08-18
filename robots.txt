@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /src/
+Disallow: /docs/
+Disallow: /contact.php
+
+Sitemap: https://art-et-confort.com/sitemap.xml

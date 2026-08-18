@@ -1,0 +1,122 @@
+# =============================================
+# Art et Confort - configuration Apache (Hostinger)
+# Fichier généré par src/build.py — ne pas modifier à la main.
+# =============================================
+
+RewriteEngine On
+
+# ---------- HTTPS et domaine canonique ----------
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
+
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^(.*)$ https://%1/$1 [L,R=301]
+
+# =============================================
+# Redirections 301 de l'ancienne structure
+# 43 règles — voir src/redirections-301.csv
+# =============================================
+RewriteRule ^pages/artisan\-chauffagiste\.html$ /artisan-chauffagiste/ [L,R=301]
+RewriteRule ^pages/avis\-clients\.html$ /avis-clients/ [L,R=301]
+RewriteRule ^pages/certifications\-rge\.html$ /certifications-rge/ [L,R=301]
+RewriteRule ^pages/contact\.html$ /contact/ [L,R=301]
+RewriteRule ^pages/contrat\-entretien\-chaudiere\.html$ /entretien/contrat-entretien-chaudiere/ [L,R=301]
+RewriteRule ^pages/depannage\-chauffage\-urgence\.html$ /depannage/depannage-chauffage-urgence/ [L,R=301]
+RewriteRule ^pages/depannage\-poele\-granules\.html$ /depannage/depannage-poele-granules/ [L,R=301]
+RewriteRule ^pages/depannage\-pompe\-a\-chaleur\.html$ /depannage/depannage-pompe-a-chaleur/ [L,R=301]
+RewriteRule ^pages/depannage\.html$ /depannage/ [L,R=301]
+RewriteRule ^pages/entretien\-chauffe\-eau\-vmc\.html$ /entretien/entretien-chauffe-eau-vmc/ [L,R=301]
+RewriteRule ^pages/entretien\-climatisation\.html$ /entretien/entretien-climatisation/ [L,R=301]
+RewriteRule ^pages/entretien\-pompe\-a\-chaleur\.html$ /entretien/entretien-pompe-a-chaleur/ [L,R=301]
+RewriteRule ^pages/entretien\.html$ /entretien/ [L,R=301]
+RewriteRule ^pages/installation\-climatisation\.html$ /installation/installation-climatisation/ [L,R=301]
+RewriteRule ^pages/installation\-poeles\-inserts\.html$ /installation/installation-poeles-inserts/ [L,R=301]
+RewriteRule ^pages/installation\-pompe\-a\-chaleur\.html$ /installation/installation-pompe-a-chaleur/ [L,R=301]
+RewriteRule ^pages/installation\.html$ /installation/ [L,R=301]
+RewriteRule ^pages/mentions\-legales\.html$ /mentions-legales/ [L,R=301]
+RewriteRule ^pages/panneaux\-solaires\.html$ /installation/panneaux-solaires/ [L,R=301]
+RewriteRule ^pages/plomberie\.html$ /plomberie/ [L,R=301]
+RewriteRule ^pages/plombier\-chauffagiste\-auchy\-les\-mines\.html$ /zone-intervention/plombier-chauffagiste-auchy-les-mines/ [L,R=301]
+RewriteRule ^pages/plombier\-chauffagiste\-billy\-berclau\.html$ /zone-intervention/plombier-chauffagiste-billy-berclau/ [L,R=301]
+RewriteRule ^pages/plombier\-chauffagiste\-cambrin\.html$ /zone-intervention/plombier-chauffagiste-cambrin/ [L,R=301]
+RewriteRule ^pages/plombier\-chauffagiste\-cuinchy\.html$ /zone-intervention/plombier-chauffagiste-cuinchy/ [L,R=301]
+RewriteRule ^pages/plombier\-chauffagiste\-douvrin\.html$ /zone-intervention/plombier-chauffagiste-douvrin/ [L,R=301]
+RewriteRule ^pages/plombier\-chauffagiste\-haisnes\.html$ /zone-intervention/plombier-chauffagiste-haisnes/ [L,R=301]
+RewriteRule ^pages/plombier\-chauffagiste\-la\-bassee\.html$ /zone-intervention/plombier-chauffagiste-la-bassee/ [L,R=301]
+RewriteRule ^pages/plombier\-chauffagiste\-labourse\.html$ /zone-intervention/plombier-chauffagiste-labourse/ [L,R=301]
+RewriteRule ^pages/plombier\-chauffagiste\-sailly\-labourse\.html$ /zone-intervention/plombier-chauffagiste-sailly-labourse/ [L,R=301]
+RewriteRule ^pages/plombier\-chauffagiste\-vermelles\.html$ /zone-intervention/plombier-chauffagiste-vermelles/ [L,R=301]
+RewriteRule ^pages/plombier\-chauffagiste\-violaines\.html$ /zone-intervention/plombier-chauffagiste-violaines/ [L,R=301]
+RewriteRule ^pages/plombier\-chauffagiste\-wingles\.html$ /zone-intervention/plombier-chauffagiste-wingles/ [L,R=301]
+RewriteRule ^pages/plombier\-lens\-bethune\.html$ /plomberie/plombier-lens-bethune/ [L,R=301]
+RewriteRule ^pages/pose\-remplacement\-chaudiere\.html$ /installation/pose-remplacement-chaudiere/ [L,R=301]
+RewriteRule ^pages/ramonage\-poeles\-inserts\.html$ /entretien/ramonage-poeles-inserts/ [L,R=301]
+RewriteRule ^pages/remplacement\-chauffe\-eau\.html$ /installation/remplacement-chauffe-eau/ [L,R=301]
+RewriteRule ^pages/renovation\-salle\-de\-bain\.html$ /plomberie/renovation-salle-de-bain/ [L,R=301]
+RewriteRule ^pages/reparation\-chaudiere\.html$ /depannage/reparation-chaudiere/ [L,R=301]
+RewriteRule ^pages/reparation\-climatisation\.html$ /depannage/reparation-climatisation/ [L,R=301]
+RewriteRule ^pages/reseaux\-eau\-sanitaires\.html$ /plomberie/reseaux-eau-sanitaires/ [L,R=301]
+RewriteRule ^pages/zone\-intervention\.html$ /zone-intervention/ [L,R=301]
+RewriteRule ^pages/installateur\-rge\.html$ /certifications-rge/ [L,R=301]
+RewriteRule ^pages/qui\-sommes\-nous\.html$ /artisan-chauffagiste/ [L,R=301]
+
+# Tout ce qui traîne encore sous /pages/ remonte à l'accueil plutôt que de finir en 404.
+RewriteRule ^pages/?$ / [L,R=301]
+RewriteRule ^pages/(.+)$ / [L,R=301]
+
+# ---------- URLs propres ----------
+# /installation/ sert installation/index.html ; une URL sans barre finale la reçoit.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !\.[a-zA-Z0-9]{2,5}$
+RewriteCond %{REQUEST_URI} !/$
+RewriteRule ^(.*)$ /$1/ [L,R=301]
+
+DirectoryIndex index.html index.php
+
+ErrorDocument 404 /404.html
+
+# =============================================
+# Compression
+# =============================================
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css
+  AddOutputFilterByType DEFLATE application/javascript application/x-javascript
+  AddOutputFilterByType DEFLATE application/json application/xml
+  AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# =============================================
+# Cache navigateur
+# =============================================
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 1 hour"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# =============================================
+# En-têtes de sécurité
+# =============================================
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# =============================================
+# Fichiers hors ligne : la source du site n'est pas servie
+# =============================================
+<FilesMatch "\.(json|py|csv|md|xlsx)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+  RewriteRule ^(src|docs)/ - [F,L]
+</IfModule>
