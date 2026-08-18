@@ -26,12 +26,21 @@ add_filter('template_include', function ($gabarit) {
     if (is_singular('page') && aec_est_notre_page()) {
         return AEC_CHEMIN . 'templates/page.php';
     }
+    if (is_404()) {
+        return AEC_CHEMIN . 'templates/404.php';
+    }
     return $gabarit;
 }, 99);
 
 /** La charte graphique du site. */
+/** Nos pages, plus la page « introuvable », qui porte le même habillage. */
+function aec_page_a_habiller()
+{
+    return is_404() || (is_singular('page') && aec_est_notre_page());
+}
+
 add_action('wp_enqueue_scripts', function () {
-    if (!is_singular('page') || !aec_est_notre_page()) {
+    if (!aec_page_a_habiller()) {
         return;
     }
 
@@ -58,6 +67,9 @@ add_action('wp_enqueue_scripts', function () {
 
 /** Le titre affiché dans l'onglet et dans les résultats Google. */
 add_filter('pre_get_document_title', function ($titre) {
+    if (is_404()) {
+        return 'Page introuvable — Art et Confort';
+    }
     if (is_singular('page') && aec_est_notre_page()) {
         $notre = get_post_meta(get_the_ID(), '_aec_titre_seo', true);
         if ($notre) {
@@ -73,6 +85,17 @@ add_filter('pre_get_document_title', function ($titre) {
  * référencement n'est installée : c'est ici que tout se joue.
  */
 add_action('wp_head', function () {
+    if (is_404()) {
+        // Une page d'erreur n'a ni résumé ni canonique : seulement de quoi
+        // s'afficher correctement.
+        printf('<link rel="icon" href="%1$s/images/favicon.ico" sizes="any">' . "
+"
+             . '<link rel="apple-touch-icon" sizes="180x180" href="%1$s/images/apple-touch-icon.png">' . "
+"
+             . '<meta name="theme-color" content="#0490ac">' . "
+", AEC_ASSETS);
+        return;
+    }
     if (!is_singular('page') || !aec_est_notre_page()) {
         return;
     }

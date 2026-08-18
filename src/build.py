@@ -936,8 +936,37 @@ Sitemap: {DOMAINE}/sitemap.xml
 """, encoding="utf-8")
 
 
-def ecrire_404(entete_html, pied_html, par_slug):
+def corps_404(par_slug) -> str:
+    """Le contenu de la page « introuvable ». Partagé par les deux sorties :
+    le site statique l'enveloppe dans son document, l'extension WordPress dans
+    son gabarit. Sans lui, WordPress sert la page d'erreur du thème, qui déballe
+    la liste brute des 42 titres et ne ressemble en rien au site."""
     u = lambda slug: par_slug[slug]["url"]
+    return f"""<section class="hero" style="padding: 5rem 0;">
+ <div class="container">
+  <div class="hero-content">
+   <h1>Cette page n'existe pas</h1>
+   <p>Le site a été réorganisé. La page que vous cherchez a peut-être changé d'adresse. Voici par où reprendre.</p>
+   <div class="hero-cta">
+    <a class="btn btn-primary" href="{TELEPHONE_LIEN}"><i class="fas fa-phone"></i> {TELEPHONE_AFFICHE}</a>
+    <a class="btn btn-secondary" href="{u('contact')}">Demander un devis</a>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="section">
+ <div class="container">
+  <div class="cards-grid cards-grid-4">
+   <a class="service-card" href="{u('installation')}"><div class="service-card-content"><h3>Installation</h3><p>Chaudière, pompe à chaleur, climatisation, chauffe-eau.</p></div></a>
+   <a class="service-card" href="{u('entretien')}"><div class="service-card-content"><h3>Entretien</h3><p>Contrat d'entretien, ramonage, révision annuelle.</p></div></a>
+   <a class="service-card" href="{u('depannage')}"><div class="service-card-content"><h3>Dépannage</h3><p>Panne de chauffage, intervention le jour même.</p></div></a>
+   <a class="service-card" href="{u('plomberie')}"><div class="service-card-content"><h3>Plomberie</h3><p>Fuite, sanitaire, rénovation de salle de bain.</p></div></a>
+  </div>
+ </div>
+</section>"""
+
+
+def ecrire_404(entete_html, pied_html, par_slug):
     (RACINE / "404.html").write_text(f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -960,28 +989,7 @@ def ecrire_404(entete_html, pied_html, par_slug):
 </head>
 <body>
 {entete_html}
-<section class="hero" style="padding: 5rem 0;">
- <div class="container">
-  <div class="hero-content">
-   <h1>Cette page n'existe pas</h1>
-   <p>Le site a été réorganisé. La page que vous cherchez a peut-être changé d'adresse. Voici par où reprendre.</p>
-   <div class="hero-cta">
-    <a class="btn btn-primary" href="{TELEPHONE_LIEN}"><i class="fas fa-phone"></i> {TELEPHONE_AFFICHE}</a>
-    <a class="btn btn-secondary" href="{u('contact')}">Demander un devis</a>
-   </div>
-  </div>
- </div>
-</section>
-<section class="section">
- <div class="container">
-  <div class="cards-grid cards-grid-4">
-   <a class="service-card" href="{u('installation')}"><div class="service-card-content"><h3>Installation</h3><p>Chaudière, pompe à chaleur, climatisation, chauffe-eau.</p></div></a>
-   <a class="service-card" href="{u('entretien')}"><div class="service-card-content"><h3>Entretien</h3><p>Contrat d'entretien, ramonage, révision annuelle.</p></div></a>
-   <a class="service-card" href="{u('depannage')}"><div class="service-card-content"><h3>Dépannage</h3><p>Panne de chauffage, intervention le jour même.</p></div></a>
-   <a class="service-card" href="{u('plomberie')}"><div class="service-card-content"><h3>Plomberie</h3><p>Fuite, sanitaire, rénovation de salle de bain.</p></div></a>
-  </div>
- </div>
-</section>
+{corps_404(par_slug)}
 {pied_html}
 <script src="/js/main.js"></script>
 <script src="/js/mesure.js" defer></script>

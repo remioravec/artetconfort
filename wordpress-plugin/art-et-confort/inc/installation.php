@@ -19,7 +19,8 @@ function aec_activer()
     $identifiants = aec_poser_les_pages();
     aec_regler_page_daccueil($identifiants);
     aec_regler_langue();
-    aec_ranger_page_dexemple();
+    aec_ranger_contenu_par_defaut();
+    aec_https_partout();
 
     update_option('aec_version', AEC_VERSION);
     update_option('aec_pages', $identifiants);
@@ -27,6 +28,26 @@ function aec_activer()
     aec_regle_du_plan();
     flush_rewrite_rules();
     update_option('aec_regles', AEC_VERSION);
+
+    aec_vider_le_cache();
+}
+
+/**
+ * Le cache doit tomber, sinon rien de ce qui précède ne se voit.
+ *
+ * LiteSpeed Cache est actif sur cet hébergement et sert des copies de plusieurs
+ * heures. Sans purge, on active l'extension et le site continue d'afficher la
+ * page d'avant — on croit que rien ne s'est passé.
+ */
+function aec_vider_le_cache()
+{
+    do_action('litespeed_purge_all');       // LiteSpeed Cache
+    if (function_exists('wp_cache_flush')) {
+        wp_cache_flush();                   // cache d'objets
+    }
+    if (function_exists('opcache_reset')) {
+        @opcache_reset();
+    }
 }
 
 function aec_desactiver()
@@ -168,22 +189,76 @@ function aec_auteur()
 }
 
 /**
- * « Page d'exemple » est créée par WordPress à l'installation. Laissée en ligne,
- * elle s'indexe et ressort dans les résultats. On la met à la corbeille — et
- * seulement si personne n'y a touché : une page réécrite par le client n'est
- * plus une page d'exemple.
+ * WordPress arrive avec trois meubles de démonstration : une « Page d'exemple »,
+ * un article « Bonjour tout le monde ! » et son commentaire. Laissés en ligne,
+ * ils s'indexent et s'affichent avec le thème nu — c'est exactement ce qui donne
+ * l'impression de tomber sur un WordPress vide au lieu du site.
+ *
+ * On les met à la corbeille, et seulement si personne n'y a touché : un contenu
+ * réécrit par le client n'est plus un contenu de démonstration.
  */
-function aec_ranger_page_dexemple()
+function aec_ranger_contenu_par_defaut()
 {
-    $exemple = get_page_by_path('page-d-exemple') ?: get_page_by_path('sample-page');
-    if (!$exemple || $exemple->post_status !== 'publish') {
+    aec_ranger_si_intact(get_page_by_path('page-d-exemple') ?: get_page_by_path('sample-page'),
+                         ['exemple', 'sample']);
+
+    // Le slug de l'article de démonstration dépend de la langue d'installation :
+    // « hello-world » en anglais, « bonjour-tout-le-monde » en français. On
+    // regarde les deux, et à défaut le tout premier article, que WordPress crée
+    // toujours avec l'identifiant 1.
+    $candidats = [];
+    foreach (['hello-world', 'bonjour-tout-le-monde'] as $slug) {
+        $candidats = array_merge($candidats, get_posts([
+            'post_type' => 'post', 'name' => $slug,
+            'post_status' => 'publish', 'numberposts' => 1,
+        ]));
+    }
+    $premier = get_post(1);
+    if ($premier && $premier->post_type === 'post') {
+        $candidats[] = $premier;
+    }
+    foreach ($candidats as $article) {
+        aec_ranger_si_intact($article,
+                             ['Bonjour tout le monde', 'Hello world',
+                              'Bienvenue dans WordPress', 'Welcome to WordPress']);
+    }
+
+    // Le commentaire de démonstration, qui accompagne l'article.
+    foreach (get_comments(['number' => 5, 'status' => 'approve']) as $commentaire) {
+        if (strpos($commentaire->comment_author_url, 'wordpress.org') !== false) {
+            wp_trash_comment($commentaire->comment_ID);
+        }
+    }
+}
+
+function aec_ranger_si_intact($contenu, array $indices)
+{
+    if (!$contenu || $contenu->post_status !== 'publish') {
         return;
     }
-    if (strpos($exemple->post_content, 'exemple') === false
-        && strpos($exemple->post_content, 'sample') === false) {
-        return;   // le contenu a été réécrit : ce n'est plus la page d'exemple
+    foreach ($indices as $indice) {
+        if (stripos($contenu->post_content, $indice) !== false
+            || stripos($contenu->post_title, $indice) !== false) {
+            wp_trash_post($contenu->ID);
+            return;
+        }
     }
-    wp_trash_post($exemple->ID);
+}
+
+/**
+ * L'adresse du site était enregistrée en http alors que la page d'accueil est
+ * servie en https : les deux réglages doivent dire la même chose, sans quoi
+ * WordPress fabrique des liens en http que le serveur redirige ensuite.
+ */
+function aec_https_partout()
+{
+    $accueil = get_option('home');
+    if (strpos($accueil, 'https://') !== 0) {
+        return;
+    }
+    if (strpos((string) get_option('siteurl'), 'http://') === 0) {
+        update_option('siteurl', str_replace('http://', 'https://', get_option('siteurl')));
+    }
 }
 
 /** L'accueil du site est la page « accueil », pas la liste des articles. */

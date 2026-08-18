@@ -36,7 +36,7 @@ RACINE = Path(__file__).resolve().parent.parent
 SORTIE = RACINE / "wordpress-plugin"
 PLUGIN = SORTIE / "art-et-confort"
 
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 
 # Dans WordPress, les fichiers ne sont plus servis depuis la racine du site mais
 # depuis le répertoire de l'extension. On remplace donc les chemins par un jeton
@@ -85,7 +85,7 @@ def donnees_des_pages():
             "contenu": vers_jeton(build.corps(page, table, par_slug["contact"]["url"])),
         })
 
-    return site, sortie, entete, pied
+    return site, sortie, entete, pied, vers_jeton(build.corps_404(par_slug))
 
 
 # --------------------------------------------------------------------------- #
@@ -180,7 +180,8 @@ function aec_activer()
     $identifiants = aec_poser_les_pages();
     aec_regler_page_daccueil($identifiants);
     aec_regler_langue();
-    aec_ranger_page_dexemple();
+    aec_ranger_contenu_par_defaut();
+    aec_https_partout();
 
     update_option('aec_version', AEC_VERSION);
     update_option('aec_pages', $identifiants);
@@ -188,6 +189,26 @@ function aec_activer()
     aec_regle_du_plan();
     flush_rewrite_rules();
     update_option('aec_regles', AEC_VERSION);
+
+    aec_vider_le_cache();
+}
+
+/**
+ * Le cache doit tomber, sinon rien de ce qui précède ne se voit.
+ *
+ * LiteSpeed Cache est actif sur cet hébergement et sert des copies de plusieurs
+ * heures. Sans purge, on active l'extension et le site continue d'afficher la
+ * page d'avant — on croit que rien ne s'est passé.
+ */
+function aec_vider_le_cache()
+{
+    do_action('litespeed_purge_all');       // LiteSpeed Cache
+    if (function_exists('wp_cache_flush')) {
+        wp_cache_flush();                   // cache d'objets
+    }
+    if (function_exists('opcache_reset')) {
+        @opcache_reset();
+    }
 }
 
 function aec_desactiver()
@@ -329,22 +350,76 @@ function aec_auteur()
 }
 
 /**
- * « Page d'exemple » est créée par WordPress à l'installation. Laissée en ligne,
- * elle s'indexe et ressort dans les résultats. On la met à la corbeille — et
- * seulement si personne n'y a touché : une page réécrite par le client n'est
- * plus une page d'exemple.
+ * WordPress arrive avec trois meubles de démonstration : une « Page d'exemple »,
+ * un article « Bonjour tout le monde ! » et son commentaire. Laissés en ligne,
+ * ils s'indexent et s'affichent avec le thème nu — c'est exactement ce qui donne
+ * l'impression de tomber sur un WordPress vide au lieu du site.
+ *
+ * On les met à la corbeille, et seulement si personne n'y a touché : un contenu
+ * réécrit par le client n'est plus un contenu de démonstration.
  */
-function aec_ranger_page_dexemple()
+function aec_ranger_contenu_par_defaut()
 {
-    $exemple = get_page_by_path('page-d-exemple') ?: get_page_by_path('sample-page');
-    if (!$exemple || $exemple->post_status !== 'publish') {
+    aec_ranger_si_intact(get_page_by_path('page-d-exemple') ?: get_page_by_path('sample-page'),
+                         ['exemple', 'sample']);
+
+    // Le slug de l'article de démonstration dépend de la langue d'installation :
+    // « hello-world » en anglais, « bonjour-tout-le-monde » en français. On
+    // regarde les deux, et à défaut le tout premier article, que WordPress crée
+    // toujours avec l'identifiant 1.
+    $candidats = [];
+    foreach (['hello-world', 'bonjour-tout-le-monde'] as $slug) {
+        $candidats = array_merge($candidats, get_posts([
+            'post_type' => 'post', 'name' => $slug,
+            'post_status' => 'publish', 'numberposts' => 1,
+        ]));
+    }
+    $premier = get_post(1);
+    if ($premier && $premier->post_type === 'post') {
+        $candidats[] = $premier;
+    }
+    foreach ($candidats as $article) {
+        aec_ranger_si_intact($article,
+                             ['Bonjour tout le monde', 'Hello world',
+                              'Bienvenue dans WordPress', 'Welcome to WordPress']);
+    }
+
+    // Le commentaire de démonstration, qui accompagne l'article.
+    foreach (get_comments(['number' => 5, 'status' => 'approve']) as $commentaire) {
+        if (strpos($commentaire->comment_author_url, 'wordpress.org') !== false) {
+            wp_trash_comment($commentaire->comment_ID);
+        }
+    }
+}
+
+function aec_ranger_si_intact($contenu, array $indices)
+{
+    if (!$contenu || $contenu->post_status !== 'publish') {
         return;
     }
-    if (strpos($exemple->post_content, 'exemple') === false
-        && strpos($exemple->post_content, 'sample') === false) {
-        return;   // le contenu a été réécrit : ce n'est plus la page d'exemple
+    foreach ($indices as $indice) {
+        if (stripos($contenu->post_content, $indice) !== false
+            || stripos($contenu->post_title, $indice) !== false) {
+            wp_trash_post($contenu->ID);
+            return;
+        }
     }
-    wp_trash_post($exemple->ID);
+}
+
+/**
+ * L'adresse du site était enregistrée en http alors que la page d'accueil est
+ * servie en https : les deux réglages doivent dire la même chose, sans quoi
+ * WordPress fabrique des liens en http que le serveur redirige ensuite.
+ */
+function aec_https_partout()
+{
+    $accueil = get_option('home');
+    if (strpos($accueil, 'https://') !== 0) {
+        return;
+    }
+    if (strpos((string) get_option('siteurl'), 'http://') === 0) {
+        update_option('siteurl', str_replace('http://', 'https://', get_option('siteurl')));
+    }
 }
 
 /** L'accueil du site est la page « accueil », pas la liste des articles. */
@@ -386,12 +461,21 @@ add_filter('template_include', function ($gabarit) {
     if (is_singular('page') && aec_est_notre_page()) {
         return AEC_CHEMIN . 'templates/page.php';
     }
+    if (is_404()) {
+        return AEC_CHEMIN . 'templates/404.php';
+    }
     return $gabarit;
 }, 99);
 
 /** La charte graphique du site. */
+/** Nos pages, plus la page « introuvable », qui porte le même habillage. */
+function aec_page_a_habiller()
+{
+    return is_404() || (is_singular('page') && aec_est_notre_page());
+}
+
 add_action('wp_enqueue_scripts', function () {
-    if (!is_singular('page') || !aec_est_notre_page()) {
+    if (!aec_page_a_habiller()) {
         return;
     }
 
@@ -418,6 +502,9 @@ add_action('wp_enqueue_scripts', function () {
 
 /** Le titre affiché dans l'onglet et dans les résultats Google. */
 add_filter('pre_get_document_title', function ($titre) {
+    if (is_404()) {
+        return 'Page introuvable — Art et Confort';
+    }
     if (is_singular('page') && aec_est_notre_page()) {
         $notre = get_post_meta(get_the_ID(), '_aec_titre_seo', true);
         if ($notre) {
@@ -433,6 +520,14 @@ add_filter('pre_get_document_title', function ($titre) {
  * référencement n'est installée : c'est ici que tout se joue.
  */
 add_action('wp_head', function () {
+    if (is_404()) {
+        // Une page d'erreur n'a ni résumé ni canonique : seulement de quoi
+        // s'afficher correctement.
+        printf('<link rel="icon" href="%1$s/images/favicon.ico" sizes="any">' . "\n"
+             . '<link rel="apple-touch-icon" sizes="180x180" href="%1$s/images/apple-touch-icon.png">' . "\n"
+             . '<meta name="theme-color" content="#0490ac">' . "\n", AEC_ASSETS);
+        return;
+    }
     if (!is_singular('page') || !aec_est_notre_page()) {
         return;
     }
@@ -577,6 +672,43 @@ add_action('template_redirect', function () {
         exit;
     }
 }, 1);
+
+/**
+ * Les archives que WordPress ouvre d'office, et que ce site n'utilise pas.
+ *
+ * /author/… expose l'adresse e-mail de l'artisan dans l'URL. /2026/ liste les
+ * publications par date. Toutes deux répondent en 200, s'indexent, et
+ * s'affichent avec le thème nu : on croit être tombé sur un WordPress vide au
+ * lieu du site. Le site n'a pas de blog aujourd'hui — ces adresses ne mènent
+ * nulle part d'utile.
+ *
+ * Elles remontent donc à l'accueil. Le jour où l'artisan publie de vrais
+ * articles, ses articles gardent leur propre adresse : seules les archives
+ * automatiques sont fermées.
+ */
+add_action('template_redirect', function () {
+    if (is_admin() || is_feed() || is_robots()) {
+        return;
+    }
+    if (is_author() || is_date()) {
+        wp_redirect(home_url('/'), 301);
+        exit;
+    }
+}, 1);
+
+/** Ceinture et bretelles : si une de ces adresses réapparaît, elle ne s'indexe pas. */
+add_filter('wp_robots', function ($robots) {
+    if (is_author() || is_date() || is_search() || is_404()) {
+        $robots['noindex'] = true;
+        $robots['follow'] = true;
+    }
+    return $robots;
+});
+
+/** L'auteur n'a pas à figurer dans les adresses : plus de lien vers son archive. */
+add_filter('author_link', function () {
+    return home_url('/');
+});
 '''
 
 PLAN = '''<?php
@@ -888,6 +1020,44 @@ while (have_posts()) {
 </html>
 '''
 
+GABARIT_404 = '''<?php
+/**
+ * La page « introuvable », au gabarit du site.
+ *
+ * Sans elle, WordPress sert la page d'erreur du thème : un document nu qui
+ * déballe la liste brute des 42 titres et ne ressemble en rien au site. C'est
+ * la surface qu'un visiteur atteint le plus souvent par erreur — un lien
+ * périmé, une adresse mal recopiée — et la première impression s'y joue.
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+status_header(404);
+
+?><!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="<?php bloginfo('charset'); ?>">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?> data-gabarit="introuvable">
+
+<?php echo aec_chassis('entete'); ?>
+
+<main id="contenu">
+<?php echo aec_chassis('erreur404'); ?>
+</main>
+
+<?php echo aec_chassis('pied'); ?>
+
+<?php wp_footer(); ?>
+</body>
+</html>
+'''
+
 DESINSTALLATION = '''<?php
 /**
  * Désinstallation.
@@ -915,7 +1085,7 @@ def ecrire(chemin: Path, contenu: str):
 
 
 def construire():
-    site, pages, entete, pied = donnees_des_pages()
+    site, pages, entete, pied, erreur404 = donnees_des_pages()
 
     shutil.rmtree(PLUGIN, ignore_errors=True)
     PLUGIN.mkdir(parents=True)
@@ -929,13 +1099,15 @@ def construire():
     ecrire(PLUGIN / "inc" / "plan-du-site.php", PLAN)
     ecrire(PLUGIN / "inc" / "admin.php", ADMIN)
     ecrire(PLUGIN / "templates" / "page.php", GABARIT)
+    ecrire(PLUGIN / "templates" / "404.php", GABARIT_404)
     ecrire(PLUGIN / "uninstall.php", DESINSTALLATION)
 
     # Les données
     ecrire(PLUGIN / "data" / "pages.json",
            json.dumps(pages, ensure_ascii=False, indent=1))
     ecrire(PLUGIN / "data" / "chassis.json",
-           json.dumps({"entete": entete, "pied": pied}, ensure_ascii=False, indent=1))
+           json.dumps({"entete": entete, "pied": pied, "erreur404": erreur404},
+                      ensure_ascii=False, indent=1))
     ecrire(PLUGIN / "data" / "redirections.json",
            json.dumps(dict(build.redirections()), ensure_ascii=False, indent=1))
 
