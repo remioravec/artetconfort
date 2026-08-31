@@ -1,0 +1,1189 @@
+<title>Trader l'or XAU/USD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* ============================================================
+   RaiseFX · /fr/academy/trader-l-or/
+   DA relevée sur https://raisefx.com/fr/crypto/bitcoin/ le 31/08/2026
+   Bleu de marque #354EEF · sombres #111217 / #1E1F25 · risque #FF2828
+   Typo de marque : BDO Grotesk (auto-hébergée chez RaiseFX).
+   Repli Archivo / Inter pour la maquette hors production.
+   Page mono-thème : elle doit rendre comme le site, fond blanc.
+   ============================================================ */
+:root{
+  --brand:#354EEF;      --brand-deep:#2437C6;  --brand-tint:#354EEF14;
+  --ink:#111217;        --ink-2:#1E1F25;       --ink-3:#2A2C35;
+  --paper:#FFFFFF;      --paper-2:#F4F5F8;     --line:#E4E6EC;
+  --text:#111217;       --text-2:#5B5F6E;      --text-3:#8A8D99;
+  --on-ink:#FFFFFF;     --on-ink-2:#BDBDBD;    --on-ink-3:#7E828F;
+  --gold:#B8862B;       --gold-lite:#E8C46A;   --gold-tint:#B8862B1A;
+  --risk:#FF2828;       --risk-lite:#FF6E6E;   --risk-tint:#FFCCCC26;
+  --up:#00A047;         --up-lite:#4EDC6B;
+  --sans:'BDO Grotesk','Archivo','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --wrap:1140px;        --prose:730px;
+  --r-s:4px; --r-m:10px; --r-l:16px; --r-pill:999px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--text);
+  font-family:var(--sans); font-size:17px; line-height:1.65;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+img{max-width:100%}
+a{color:var(--brand); text-decoration:none}
+a:hover{text-decoration:underline; text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--brand); outline-offset:3px; border-radius:var(--r-s)}
+.wrap{width:100%; max-width:var(--wrap); margin-inline:auto; padding-inline:24px}
+.prose{max-width:var(--prose)}
+h1,h2,h3,h4{margin:0; text-wrap:balance; letter-spacing:-.022em; font-weight:600; line-height:1.18}
+h1{font-size:clamp(2rem,1.35rem + 2.6vw,3.15rem); letter-spacing:-.032em}
+h2{font-size:clamp(1.5rem,1.15rem + 1.5vw,2.15rem)}
+h3{font-size:1.15rem; letter-spacing:-.012em}
+p{margin:0}
+.lede{font-size:1.09rem; color:var(--text-2)}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums}
+.eyebrow{
+  font-family:var(--mono); font-size:.7rem; font-weight:500;
+  letter-spacing:.13em; text-transform:uppercase; color:var(--text-3);
+}
+.eyebrow--ink{color:var(--on-ink-3)}
+.eyebrow--gold{color:var(--gold)}
+
+/* ---------- en-tête de marque ---------- */
+.topbar{background:var(--ink); border-bottom:1px solid #FFFFFF14; position:sticky; top:0; z-index:50}
+.topbar__in{display:flex; align-items:center; gap:28px; height:66px}
+.logo{display:flex; align-items:center; gap:9px; color:var(--on-ink); font-weight:700; letter-spacing:-.03em; font-size:1.16rem}
+.logo__mark{
+  width:26px; height:26px; border-radius:7px; background:var(--brand);
+  display:grid; place-items:center; color:#fff; font-size:.82rem; font-weight:700;
+}
+.nav{display:flex; gap:24px; margin-left:8px}
+.nav a{color:var(--on-ink-2); font-size:.9rem; font-weight:500}
+.nav a:hover{color:#fff; text-decoration:none}
+.topbar__end{margin-left:auto; display:flex; align-items:center; gap:12px}
+.flag{width:20px; height:14px; border-radius:2px; overflow:hidden; display:block}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  height:40px; padding:0 20px; border-radius:var(--r-pill); border:1px solid transparent;
+  font-family:var(--sans); font-size:.9rem; font-weight:600; letter-spacing:-.01em;
+  cursor:pointer; transition:background .16s ease, border-color .16s ease, color .16s ease;
+}
+.btn--primary{background:var(--brand); color:#fff}
+.btn--primary:hover{background:var(--brand-deep); text-decoration:none}
+.btn--ghost{background:transparent; color:var(--on-ink-2); border-color:#FFFFFF29}
+.btn--ghost:hover{color:#fff; border-color:#FFFFFF52; text-decoration:none}
+.btn--lg{height:50px; padding:0 30px; font-size:1rem}
+@media(max-width:940px){.nav{display:none} .btn--acct{display:none}}
+
+/* ---------- fil d'Ariane ---------- */
+.crumbs{background:var(--ink); padding:0 0 18px}
+.crumbs ol{list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:0; padding:0;
+  font-size:.8rem; color:var(--on-ink-3)}
+.crumbs a{color:var(--on-ink-2)}
+.crumbs li[aria-current]{color:var(--on-ink)}
+.crumbs .sep{color:#4A4D58}
+
+/* ---------- héros ---------- */
+.hero{background:var(--ink); color:var(--on-ink); padding:14px 0 64px; position:relative; overflow:hidden}
+.hero::after{
+  content:""; position:absolute; inset:auto -10% -60% 55%; height:460px;
+  background:radial-gradient(ellipse at center, #B8862B33, transparent 68%); pointer-events:none;
+}
+.hero__in{position:relative; z-index:1}
+.ticker{
+  display:inline-flex; align-items:center; gap:14px; margin-bottom:22px;
+  padding:7px 8px 7px 14px; border:1px solid #FFFFFF1F; border-radius:var(--r-pill);
+  background:#FFFFFF08; font-family:var(--mono); font-size:.78rem; color:var(--on-ink-2);
+}
+.ticker__dot{width:7px; height:7px; border-radius:50%; background:var(--up-lite); box-shadow:0 0 0 4px #4EDC6B26}
+.ticker__px{color:var(--gold-lite); font-weight:700; letter-spacing:-.01em}
+.ticker__delta{
+  padding:3px 9px; border-radius:var(--r-pill); background:var(--risk-tint);
+  color:var(--risk-lite); font-weight:500;
+}
+.hero h1{color:#fff; max-width:17ch}
+.answer{
+  margin-top:26px; max-width:66ch; padding:22px 26px; border-radius:var(--r-l);
+  background:var(--ink-2); border:1px solid #FFFFFF14; border-left:3px solid var(--gold);
+  color:#E8E9ED; font-size:1.06rem; line-height:1.68;
+}
+.answer strong{color:#fff; font-weight:600}
+.answer p + p{margin-top:14px}
+.answer .src{display:block; margin-top:14px; font-family:var(--mono); font-size:.74rem; color:var(--on-ink-3); letter-spacing:.02em}
+.hero__note{margin-top:18px; max-width:62ch; font-size:.92rem; color:var(--on-ink-3)}
+
+/* ---------- calculateur ---------- */
+.calc{background:var(--ink); padding:0 0 76px}
+.calc__card{
+  background:linear-gradient(180deg,#22242C,#1A1B22); border:1px solid #FFFFFF1A;
+  border-radius:20px; overflow:hidden; box-shadow:0 24px 60px -30px #000000A6;
+}
+.calc__head{
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+  gap:7px 18px; padding:22px 28px; border-bottom:1px solid #FFFFFF14;
+}
+.calc__head .eyebrow{grid-column:1; grid-row:1}
+.calc__head h2{grid-column:1; grid-row:2; color:#fff; font-size:1.32rem}
+.calc__badge{grid-column:2; grid-row:1 / span 2; justify-self:end}
+@media(max-width:620px){
+  .calc__head{grid-template-columns:1fr}
+  .calc__badge{grid-column:1; grid-row:3; justify-self:start}
+}
+.calc__badge{
+  font-family:var(--mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--gold-lite); background:var(--gold-tint); border:1px solid #B8862B4D;
+  padding:5px 11px; border-radius:var(--r-pill);
+}
+.calc__body{display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+@media(max-width:860px){.calc__body{grid-template-columns:1fr}}
+.calc__inputs{padding:26px 28px; display:flex; flex-direction:column; gap:20px; border-right:1px solid #FFFFFF14}
+@media(max-width:860px){.calc__inputs{border-right:0; border-bottom:1px solid #FFFFFF14}}
+.field{display:flex; flex-direction:column; gap:8px}
+.field label{font-size:.83rem; font-weight:500; color:var(--on-ink-2); display:flex; justify-content:space-between; gap:10px}
+.field label span{color:var(--on-ink-3); font-family:var(--mono); font-size:.72rem}
+.field input,.field select{
+  width:100%; height:44px; padding:0 14px; border-radius:var(--r-m);
+  background:#0F1015; border:1px solid #FFFFFF24; color:#fff;
+  font-family:var(--mono); font-size:.98rem; font-variant-numeric:tabular-nums;
+  appearance:none; transition:border-color .15s ease;
+}
+.field input:focus,.field select:focus{border-color:var(--brand); outline:none; box-shadow:0 0 0 3px #354EEF3D}
+.field select{padding-right:42px; text-overflow:ellipsis; background-image:linear-gradient(45deg,transparent 50%,#8A8D99 50%),linear-gradient(135deg,#8A8D99 50%,transparent 50%);
+  background-position:calc(100% - 19px) 19px,calc(100% - 14px) 19px; background-size:5px 5px,5px 5px; background-repeat:no-repeat}
+.field__hint{font-size:.74rem; color:var(--on-ink-3); line-height:1.45}
+.calc__out{padding:26px 28px; display:flex; flex-direction:column; gap:20px}
+.readouts{display:grid; grid-template-columns:repeat(auto-fit,minmax(158px,1fr)); gap:1px; background:#FFFFFF14; border:1px solid #FFFFFF14; border-radius:var(--r-m); overflow:hidden}
+.ro{background:#16171D; padding:16px 18px; display:flex; flex-direction:column; gap:6px}
+.ro__k{font-family:var(--mono); font-size:.67rem; letter-spacing:.09em; text-transform:uppercase; color:var(--on-ink-3)}
+.ro__v{font-family:var(--mono); font-size:clamp(1.02rem,.86rem + .42vw,1.3rem); font-weight:700; color:#fff;
+  font-variant-numeric:tabular-nums; letter-spacing:-.03em; white-space:nowrap}
+.ro__v--gold{color:var(--gold-lite)}
+.ro__v--risk{color:var(--risk-lite)}
+.ro__sub{font-size:.74rem; color:var(--on-ink-3)}
+.burn{border:1px solid #FFFFFF14; border-radius:var(--r-m); padding:16px 18px; background:#16171D; display:flex; flex-direction:column; gap:11px}
+.burn__top{display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:.83rem; color:var(--on-ink-2)}
+.burn__pct{font-family:var(--mono); font-weight:700; font-size:1.05rem; color:var(--risk-lite); font-variant-numeric:tabular-nums}
+.burn__track{height:9px; border-radius:var(--r-pill); background:#FFFFFF14; overflow:hidden}
+.burn__fill{height:100%; border-radius:var(--r-pill); background:linear-gradient(90deg,#FFB020,var(--risk)); transition:width .28s cubic-bezier(.4,0,.2,1)}
+.burn__note{font-size:.78rem; color:var(--on-ink-3); line-height:1.5}
+.calc__foot{padding:16px 28px; border-top:1px solid #FFFFFF14; font-size:.78rem; color:var(--on-ink-3); background:#0F1015}
+
+/* ---------- réservation de donnée client ---------- */
+.hold{
+  display:block; margin:22px 0; padding:15px 18px; border-radius:var(--r-m);
+  border:1px dashed #B8862B99; background:var(--gold-tint); color:#6B4E13;
+  font-size:.88rem; line-height:1.55;
+}
+.hold b{display:block; font-family:var(--mono); font-size:.68rem; letter-spacing:.11em;
+  text-transform:uppercase; color:var(--gold); margin-bottom:5px; font-weight:700}
+.hold--ink{border-color:#B8862B7A; background:#B8862B1F; color:#EBD8AC}
+.hold--ink b{color:var(--gold-lite)}
+
+/* ---------- sections de texte ---------- */
+.sec{padding:76px 0}
+.sec--tight{padding:60px 0}
+.sec__head{max-width:var(--prose); display:flex; flex-direction:column; gap:14px; margin-bottom:30px}
+.sec__body{max-width:var(--prose); display:flex; flex-direction:column; gap:20px}
+.sec__body h3{margin-top:14px}
+.callout{
+  padding:18px 22px; border-radius:var(--r-m); background:var(--paper-2);
+  border-left:3px solid var(--brand); color:var(--text-2); font-size:.97rem;
+}
+
+/* ---------- tableaux ---------- */
+.tbl-scroll{overflow-x:auto; margin:6px 0; -webkit-overflow-scrolling:touch}
+table{border-collapse:collapse; width:100%; min-width:520px; font-size:.94rem}
+caption{text-align:left; font-family:var(--mono); font-size:.7rem; letter-spacing:.11em;
+  text-transform:uppercase; color:var(--text-3); padding-bottom:12px}
+th,td{padding:13px 16px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+thead th{
+  font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; font-weight:600;
+  color:var(--text-2); background:var(--paper-2); border-bottom:1px solid var(--line);
+}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+td.n,th.n{font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap}
+.tag{display:inline-block; padding:2px 9px; border-radius:var(--r-pill); font-size:.76rem; font-weight:500}
+.tag--risk{background:#FF28281A; color:#C61F1F}
+.tag--ok{background:#00C8531F; color:#00803A}
+.tag--neutral{background:var(--paper-2); color:var(--text-2)}
+
+/* ---------- bandes d'infographie ---------- */
+.band{background:var(--ink); color:var(--on-ink); padding:60px 0}
+.band--paper{background:var(--paper-2); color:var(--text)}
+.band__head{display:flex; flex-direction:column; gap:8px; margin-bottom:34px; max-width:62ch}
+.band__head h3{color:#fff; font-size:1.28rem}
+.band--paper .band__head h3{color:var(--text)}
+.band__head p{font-size:.93rem; color:var(--on-ink-3)}
+.band--paper .band__head p{color:var(--text-2)}
+figure{margin:0}
+.fig{width:100%}
+.fig > svg{display:block; width:100%; height:auto; overflow:hidden}
+/* les schemas larges defilent dans leur propre cadre, jamais la page */
+.fig--scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:6px}
+.fig--scroll > svg{min-width:640px}
+.fig figcaption{margin-top:20px; font-size:.82rem; color:var(--on-ink-3); max-width:70ch; line-height:1.6}
+.band--paper .fig figcaption{color:var(--text-2)}
+
+/* infographie : anatomie du symbole */
+.sym{display:flex; flex-wrap:wrap; align-items:stretch; gap:14px}
+.sym__part{
+  flex:1 1 240px; padding:22px 24px; border-radius:var(--r-l); background:var(--ink-2);
+  border:1px solid #FFFFFF14; display:flex; flex-direction:column; gap:9px;
+}
+.sym__part--gold{border-color:#B8862B59; background:linear-gradient(180deg,#26211A,#1E1F25)}
+.sym__code{font-family:var(--mono); font-size:2.1rem; font-weight:700; letter-spacing:-.04em; color:#fff}
+.sym__part--gold .sym__code{color:var(--gold-lite)}
+.sym__lbl{font-size:.95rem; color:var(--on-ink-2)}
+.sym__meta{font-family:var(--mono); font-size:.76rem; color:var(--on-ink-3)}
+.sym__slash{display:grid; place-items:center; font-family:var(--mono); font-size:2.4rem; color:#4A4D58; padding:0 4px}
+@media(max-width:640px){.sym__slash{display:none}}
+.sym__sibs{margin-top:14px; display:flex; flex-wrap:wrap; gap:8px}
+.sib{font-family:var(--mono); font-size:.76rem; padding:6px 12px; border-radius:var(--r-pill);
+  background:#FFFFFF0D; border:1px solid #FFFFFF14; color:var(--on-ink-2)}
+
+/* infographie : deux voies */
+.forks{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px}
+.fork{padding:24px; border-radius:var(--r-l); background:var(--ink-2); border:1px solid #FFFFFF14;
+  display:flex; flex-direction:column; gap:14px}
+.fork--live{border-color:#354EEF66; background:linear-gradient(180deg,#1B1E30,#1E1F25)}
+.fork__t{display:flex; align-items:center; gap:11px; font-weight:600; color:#fff; font-size:1.02rem}
+.fork__ico{width:34px; height:34px; border-radius:9px; display:grid; place-items:center; background:#FFFFFF12; flex:0 0 auto}
+.fork--live .fork__ico{background:#354EEF33}
+.fork ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px}
+.fork li{display:flex; gap:10px; font-size:.9rem; color:var(--on-ink-2); line-height:1.5}
+.fork li::before{content:"—"; color:#4A4D58; flex:0 0 auto}
+
+/* infographie : barres */
+.bars{display:flex; flex-direction:column; gap:16px}
+.bar{display:grid; grid-template-columns:78px minmax(0,1fr) auto; align-items:center; gap:16px}
+@media(max-width:560px){.bar{grid-template-columns:64px minmax(0,1fr); }.bar__val{grid-column:2; justify-self:start}}
+.bar__k{font-family:var(--mono); font-size:.88rem; color:var(--on-ink-2); font-variant-numeric:tabular-nums}
+.bar__track{height:30px; border-radius:var(--r-s); background:#FFFFFF0D; overflow:hidden}
+.bar__fill{height:100%; border-radius:var(--r-s); background:linear-gradient(90deg,#B8862B,#E8C46A); min-width:3px}
+.bar__fill--safe{background:linear-gradient(90deg,#2437C6,#5C71F5)}
+.bar__val{font-family:var(--mono); font-size:.92rem; font-weight:700; color:#fff; font-variant-numeric:tabular-nums; white-space:nowrap}
+
+/* infographie : jauges de dépôt */
+.gauges{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px}
+.gauge{padding:20px; border-radius:var(--r-l); background:var(--ink-2); border:1px solid #FFFFFF14;
+  display:flex; flex-direction:column; gap:12px}
+.gauge--dead{border-color:#FF28284D; background:linear-gradient(180deg,#2A1A1C,#1E1F25)}
+.gauge__k{font-family:var(--mono); font-size:.86rem; color:var(--on-ink-2)}
+.gauge__v{font-family:var(--mono); font-size:1.5rem; font-weight:700; letter-spacing:-.02em; color:var(--gold-lite); font-variant-numeric:tabular-nums}
+.gauge--dead .gauge__v{color:var(--risk-lite); font-size:1.16rem}
+.gauge__track{height:8px; border-radius:var(--r-pill); background:#FFFFFF14; overflow:hidden}
+.gauge__fill{height:100%; border-radius:var(--r-pill); background:linear-gradient(90deg,#FFB020,var(--risk))}
+.gauge__sub{font-size:.78rem; color:var(--on-ink-3)}
+
+/* ---------- avertissement risque ---------- */
+.risk{
+  margin:0 auto; max-width:var(--prose); padding:24px 26px; border-radius:var(--r-l);
+  background:var(--risk-tint); border:1px solid #FF28283D; display:flex; gap:16px; align-items:flex-start;
+}
+.risk__ico{flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:var(--risk); display:grid; place-items:center;
+  color:#fff; font-weight:700; font-size:1rem; font-family:var(--mono)}
+.risk h3{color:#B01818; font-size:1.02rem; margin-bottom:9px}
+.risk p{font-size:.92rem; color:#7A2020; line-height:1.6}
+.risk p + p{margin-top:11px}
+
+/* ---------- FAQ ---------- */
+.faq{display:flex; flex-direction:column; gap:0; max-width:var(--prose); border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{
+  list-style:none; cursor:pointer; padding:22px 44px 22px 0; position:relative;
+  font-size:1.03rem; font-weight:600; letter-spacing:-.012em; color:var(--text); line-height:1.4;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{color:var(--brand)}
+.faq summary::after{
+  content:""; position:absolute; right:8px; top:50%; width:11px; height:11px;
+  border-right:2px solid var(--text-3); border-bottom:2px solid var(--text-3);
+  transform:translateY(-70%) rotate(45deg); transition:transform .2s ease;
+}
+.faq details[open] summary::after{transform:translateY(-25%) rotate(225deg)}
+.faq__a{padding:0 0 24px; color:var(--text-2); font-size:.98rem; line-height:1.68; max-width:66ch}
+
+/* ---------- clôture ---------- */
+.close{background:var(--ink); color:var(--on-ink); padding:70px 0}
+.close h2{color:#fff; max-width:20ch}
+.close p{margin-top:16px; max-width:60ch; color:var(--on-ink-2); font-size:1.02rem}
+.close__cta{margin-top:28px; display:flex; flex-wrap:wrap; gap:12px}
+.also{margin-top:52px; padding-top:30px; border-top:1px solid #FFFFFF14}
+.also__list{margin-top:16px; display:flex; flex-wrap:wrap; gap:10px}
+.also__list a{
+  padding:10px 18px; border-radius:var(--r-pill); border:1px solid #FFFFFF24;
+  color:var(--on-ink-2); font-size:.9rem;
+}
+.also__list a:hover{border-color:var(--brand); color:#fff; background:#354EEF29; text-decoration:none}
+
+/* ---------- pied ---------- */
+.foot{background:#0C0C0C; color:var(--on-ink-3); padding:52px 0 34px; font-size:.83rem}
+.foot__cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:32px; padding-bottom:34px; border-bottom:1px solid #FFFFFF14}
+.foot h4{color:#fff; font-size:.78rem; letter-spacing:.11em; text-transform:uppercase; font-family:var(--mono); font-weight:500; margin-bottom:14px}
+.foot ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px}
+.foot a{color:var(--on-ink-2)}
+.foot__legal{padding-top:26px; display:flex; flex-direction:column; gap:14px; line-height:1.65; max-width:110ch}
+.foot__bottom{margin-top:26px; padding-top:20px; border-top:1px solid #FFFFFF14; display:flex; flex-wrap:wrap; gap:16px; align-items:center}
+.foot__bottom a{margin-left:0}
+.foot__bottom .cr{margin-right:auto}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+
+/* ---------- bande claire : variantes de cartes ---------- */
+.band--paper .sym__part{background:var(--paper); border-color:var(--line); box-shadow:0 1px 2px #11121708}
+.band--paper .sym__part--gold{background:linear-gradient(180deg,#FCF7EC,#FFFFFF); border-color:#B8862B4D}
+.band--paper .sym__code{color:var(--text)}
+.band--paper .sym__part--gold .sym__code{color:var(--gold)}
+.band--paper .sym__lbl{color:var(--text-2)}
+.band--paper .sym__meta{color:var(--text-3)}
+.band--paper .sym__slash{color:#C4C8D2}
+.band--paper .sib{background:var(--paper); border-color:var(--line); color:var(--text-2)}
+
+/* ---------- infographie : les quatre forces ---------- */
+.forces{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px}
+.force{
+  padding:22px 22px 20px; border-radius:var(--r-l); background:var(--paper);
+  border:1px solid var(--line); border-top:3px solid var(--line);
+  display:flex; flex-direction:column; gap:12px;
+}
+.force--down{border-top-color:var(--risk)}
+.force--up{border-top-color:var(--up)}
+.force__eq{
+  display:flex; flex-wrap:wrap; align-items:center; gap:5px;
+  font-family:var(--mono); font-size:.86rem; font-weight:500; letter-spacing:-.01em;
+}
+.force--down .force__eq{color:#B01818}
+.force--up .force__eq{color:#00803A}
+.force__in{color:var(--text); font-weight:600}
+.force__arrow{color:var(--text-3); padding:0 4px}
+.force__eq svg{flex:0 0 auto; width:15px; height:15px}
+.force__unit{display:inline-flex; align-items:center; gap:5px; white-space:nowrap}
+.force__d{font-size:.88rem; color:var(--text-2); line-height:1.55}
+.force__tempo{
+  margin-top:auto; padding-top:10px; border-top:1px solid var(--line);
+  font-family:var(--mono); font-size:.68rem; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--text-3);
+}
+</style>
+
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="logo" href="https://raisefx.com/fr/"><span class="logo__mark">R</span>RaiseFX</a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="https://raisefx.com/fr/trading/">Trading</a>
+      <a href="https://raisefx.com/fr/commodities/">Nos Produits</a>
+      <a href="https://raisefx.com/fr/platform/">Plateforme</a>
+      <a href="https://raisefx.com/fr/about/">À propos de nous</a>
+      <a href="https://raisefx.com/fr/partners/">Partenariats</a>
+    </nav>
+    <div class="topbar__end">
+      <svg class="flag" viewBox="0 0 3 2" aria-label="Français" role="img"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ED2939"/></svg>
+      <a class="btn btn--ghost btn--acct" href="https://raisefx.com/fr/login/">Mon Compte</a>
+      <a class="btn btn--primary" href="https://raisefx.com/fr/register/">Ouvrir un compte</a>
+    </div>
+  </div>
+</header>
+
+<nav class="crumbs" aria-label="Fil d'Ariane">
+  <div class="wrap">
+    <ol>
+      <li><a href="https://raisefx.com/fr/">Accueil</a></li>
+      <li class="sep" aria-hidden="true">›</li>
+      <li><a href="https://raisefx.com/fr/academy/">Académie</a></li>
+      <li class="sep" aria-hidden="true">›</li>
+      <li aria-current="page">Trader l'or</li>
+    </ol>
+  </div>
+</nav>
+
+<main id="contenu">
+
+  <!-- ======================= PREMIER ÉCRAN : LA RÉPONSE ======================= -->
+  <section class="hero">
+    <div class="wrap hero__in">
+      <p class="ticker">
+        <span class="ticker__dot" aria-hidden="true"></span>
+        <span>XAU/USD</span>
+        <span class="ticker__px">4 474,89 $</span>
+        <span class="ticker__delta">−55,01 $ · clôture préc. 4 529,90 $</span>
+        <span>31 août 2026</span>
+      </p>
+
+      <h1>Trader l'or : comment fonctionne le XAU/USD</h1>
+
+      <div class="answer">
+        <p><strong>Trader l'or, c'est prendre position sur les variations du cours du métal sans jamais le détenir.</strong> Sur les plateformes de courtage, l'or se négocie sous le code XAU/USD : le prix d'une once troy d'or, exprimé en dollars américains. Au 31 août 2026, le contrat à terme sur l'or cote 4 474,89 dollars l'once, après une clôture précédente à 4 529,90 dollars.</p>
+        <span class="src">Source : Investing.com — relevé du 31 août 2026</span>
+      </div>
+
+      <p class="hero__note">Cette page explique le mécanisme, les coûts et les risques du trading de l'or. Elle ne recommande aucune plateforme et ne constitue pas un conseil en investissement.</p>
+    </div>
+  </section>
+
+  <!-- ======================= CALCULATEUR — PREMIER ÉCRAN ======================= -->
+  <section class="calc" aria-labelledby="calc-titre">
+    <div class="wrap">
+      <div class="calc__card">
+        <div class="calc__head">
+          <span class="eyebrow eyebrow--ink">Outil</span>
+          <h2 id="calc-titre">Chiffrez votre position avant d'ouvrir un compte</h2>
+          <span class="calc__badge">XAU/USD · 1 lot = 100 onces</span>
+        </div>
+
+        <div class="calc__body">
+          <form class="calc__inputs" id="calc" novalidate>
+            <div class="field">
+              <label for="f-cours">Cours de l'or <span>USD / once</span></label>
+              <input type="number" id="f-cours" value="4474.89" min="1" step="0.01" inputmode="decimal">
+              <p class="field__hint">Valeur relevée le 31/08/2026. Remplacez-la par le cours du jour.</p>
+            </div>
+
+            <div class="field">
+              <label for="f-lots">Taille de la position <span>en lots</span></label>
+              <input type="number" id="f-lots" value="0.10" min="0.01" step="0.01" inputmode="decimal">
+              <p class="field__hint">Un lot standard porte sur 100 onces. Taille minimale à confirmer par RaiseFX.</p>
+            </div>
+
+            <div class="field">
+              <label for="f-levier">Effet de levier</label>
+              <select id="f-levier">
+                <option value="20" selected>1:20 — plafond ESMA sur l'or</option>
+                <option value="100">1:100</option>
+                <option value="200">1:200</option>
+                <option value="500">1:500</option>
+              </select>
+              <p class="field__hint">Le levier disponible dépend de votre juridiction et du type de compte.</p>
+            </div>
+
+            <div class="field">
+              <label for="f-stop">Distance du stop <span>en $ sur le cours</span></label>
+              <input type="number" id="f-stop" value="20" min="0" step="0.1" inputmode="decimal">
+              <p class="field__hint">Écart entre votre prix d'entrée et votre stop de protection.</p>
+            </div>
+          </form>
+
+          <div class="calc__out">
+            <div class="readouts">
+              <div class="ro">
+                <span class="ro__k">Exposition</span>
+                <span class="ro__v ro__v--gold" id="o-expo">44 748,90 $</span>
+                <span class="ro__sub" id="o-onces">10 onces troy</span>
+              </div>
+              <div class="ro">
+                <span class="ro__k">Marge immobilisée</span>
+                <span class="ro__v" id="o-marge">2 237,45 $</span>
+                <span class="ro__sub" id="o-margepct">5,00 % de l'exposition</span>
+              </div>
+              <div class="ro">
+                <span class="ro__k">Mouvement de 1 $</span>
+                <span class="ro__v" id="o-tick">10,00 $</span>
+                <span class="ro__sub">gagnés ou perdus par dollar</span>
+              </div>
+              <div class="ro">
+                <span class="ro__k">Perte au stop</span>
+                <span class="ro__v ro__v--risk" id="o-perte">200,00 $</span>
+                <span class="ro__sub" id="o-stopsub">stop à 20 $ du cours</span>
+              </div>
+            </div>
+
+            <div class="burn">
+              <div class="burn__top">
+                <span>Part de la marge emportée si le stop est touché</span>
+                <span class="burn__pct" id="o-burnpct">8,9 %</span>
+              </div>
+              <div class="burn__track"><div class="burn__fill" id="o-burnfill" style="width:8.9%"></div></div>
+              <p class="burn__note" id="o-burnnote">Au-delà de 100 %, le stop ne suffit plus : la position est liquidée avant d'être atteinte.</p>
+            </div>
+
+            <div class="hold hold--ink">
+              <b>À compléter par RaiseFX</b>
+              Le spread moyen constaté sur XAU/USD, en points sur les trente derniers jours, doit être ajouté au coût d'entrée calculé ci-dessus. Aucune valeur d'exemple ne doit être publiée à sa place.
+            </div>
+          </div>
+        </div>
+
+        <p class="calc__foot">Calcul indicatif hors spread, hors swap et hors commission. Il ne préjuge d'aucune condition de compte et ne constitue pas un conseil en investissement.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFOGRAPHIE 1 — anatomie du symbole -->
+  <section class="band band--paper">
+    <div class="wrap">
+      <div class="band__head">
+        <span class="eyebrow eyebrow--gold">Infographie · le symbole</span>
+        <h3>Ce que les cinq lettres XAU/USD veulent dire</h3>
+        <p>La norme ISO 4217 traite les métaux précieux comme des devises. La paire se lit donc exactement comme une paire de change : combien de dollars pour une once d'or.</p>
+      </div>
+      <figure class="fig">
+        <div class="sym">
+          <div class="sym__part sym__part--gold">
+            <span class="eyebrow eyebrow--gold">Ce que vous achetez</span>
+            <span class="sym__code">XAU</span>
+            <span class="sym__lbl">Une once troy d'or</span>
+            <span class="sym__meta">31,1035 g · code ISO 4217</span>
+          </div>
+          <div class="sym__slash" aria-hidden="true">/</div>
+          <div class="sym__part">
+            <span class="eyebrow">Ce avec quoi vous payez</span>
+            <span class="sym__code">USD</span>
+            <span class="sym__lbl">Le dollar américain</span>
+            <span class="sym__meta">une position sur l'or est aussi une position sur le dollar</span>
+          </div>
+          <div class="sym__part">
+            <span class="eyebrow">Ce que ça donne</span>
+            <span class="sym__code">4 474,89</span>
+            <span class="sym__lbl">Dollars pour une once</span>
+            <span class="sym__meta">1 lot standard = 100 onces = 447 489 $</span>
+          </div>
+        </div>
+        <div class="sym__sibs">
+          <span class="sib">XAU — or</span>
+          <span class="sib">XAG — argent</span>
+          <span class="sib">XPT — platine</span>
+        </div>
+        <figcaption>Aucun gramme de métal ne change de main : le contrat est réglé en espèces. Cours relevé le 31 août 2026 sur Investing.com.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================= H2 1 ======================= -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="eyebrow">01 · Définition</span>
+        <h2>Trader l'or, c'est spéculer sur le XAU/USD sans détenir le métal</h2>
+      </div>
+      <div class="sec__body">
+        <p>Deux gestes différents portent le même nom dans le langage courant. Acheter de l'or, c'est acquérir un lingot ou une pièce que l'on stocke. Trader l'or, c'est acheter ou vendre un contrat dont la valeur suit le cours du métal, sans qu'aucun gramme ne change de main.</p>
+        <p>Le code XAU vient de la norme ISO 4217, qui traite les métaux précieux comme des devises : XAU pour l'or, XAG pour l'argent, XPT pour le platine. La paire XAU/USD se lit donc exactement comme une paire de devises — combien de dollars pour une once d'or. Une once troy vaut 31,1035 grammes.</p>
+        <p class="callout">Conséquence pratique : une position sur l'or est toujours aussi une position sur le dollar. Quand le billet vert monte, l'or exprimé en dollars a mécaniquement tendance à baisser, même si rien n'a changé du côté du métal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFOGRAPHIE 2 — les deux gestes -->
+  <section class="band">
+    <div class="wrap">
+      <div class="band__head">
+        <span class="eyebrow eyebrow--ink">Infographie · les deux gestes</span>
+        <h3>Acheter de l'or et trader l'or ne sont pas le même métier</h3>
+        <p>Le mot est identique, l'objet détenu ne l'est pas. C'est la distinction que la plupart des recherches confondent.</p>
+      </div>
+      <figure class="fig">
+        <div class="forks">
+          <div class="fork">
+            <span class="fork__t">
+              <span class="fork__ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8C46A" stroke-width="1.8" stroke-linejoin="round"><path d="M3 16h18l-2.5-5H5.5L3 16Z"/><path d="M6.5 11 8 7h8l1.5 4"/></svg>
+              </span>
+              Acheter de l'or
+            </span>
+            <ul>
+              <li>Vous détenez le métal : lingot, pièce, part de fonds adossée</li>
+              <li>Il faut le stocker, l'assurer, le revendre</li>
+              <li>Aucun levier : vous immobilisez 100 % du montant</li>
+              <li>Vous ne gagnez que si le cours monte</li>
+            </ul>
+          </div>
+          <div class="fork fork--live">
+            <span class="fork__t">
+              <span class="fork__ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8FA0FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg>
+              </span>
+              Trader l'or
+            </span>
+            <ul>
+              <li>Vous détenez un contrat réglé en espèces, jamais de métal</li>
+              <li>Rien à stocker : la position vit sur le compte de trading</li>
+              <li>Levier : vous n'immobilisez qu'une marge</li>
+              <li>Vous pouvez prendre position à la hausse comme à la baisse</li>
+            </ul>
+          </div>
+        </div>
+        <figcaption>Le contrat sur différence est l'instrument le plus utilisé pour le trading à court terme, et le plus risqué des deux — pour la même raison : le levier.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================= H2 2 ======================= -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="eyebrow">02 · Le coût réel</span>
+        <h2>Combien coûte une position sur l'or ?</h2>
+        <p class="lede">C'est la question que les guides passent le plus souvent sous silence. Trois chiffres suffisent à y répondre : la taille du contrat, la marge immobilisée, et le coût d'entrée.</p>
+      </div>
+      <div class="sec__body">
+        <h3>Taille du contrat</h3>
+        <p>Chez la plupart des courtiers, un lot standard de XAU/USD porte sur 100 onces d'or. À 4 474,89 dollars l'once, un lot représente donc une exposition de 447 489 dollars. Un mouvement d'un dollar sur le cours fait varier la position de 100 dollars ; un mouvement de dix cents, de 10 dollars.</p>
+
+        <h3>Marge immobilisée</h3>
+        <p>La marge est la somme que le courtier bloque pour ouvrir la position. Elle se déduit du levier : à 1 pour 20, il faut 5 % de l'exposition ; à 1 pour 100, 1 % ; à 1 pour 500, 0,2 %.</p>
+
+        <div class="tbl-scroll">
+          <table>
+            <caption>Marge requise selon le levier — cours de 4 474,89 $ l'once au 31/08/2026</caption>
+            <thead>
+              <tr><th scope="col">Levier</th><th scope="col" class="n">Marge pour 1 lot (100 onces)</th><th scope="col" class="n">Marge pour 0,01 lot (1 once)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row" class="n">1:20</th><td class="n">22 374 $</td><td class="n">224 $</td></tr>
+              <tr><th scope="row" class="n">1:100</th><td class="n">4 475 $</td><td class="n">45 $</td></tr>
+              <tr><th scope="row" class="n">1:200</th><td class="n">2 237 $</td><td class="n">22 $</td></tr>
+              <tr><th scope="row" class="n">1:500</th><td class="n">895 $</td><td class="n">9 $</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="callout">Le levier disponible dépend de la juridiction du client : dans l'Union européenne, l'ESMA plafonne le levier sur l'or à 1 pour 20 pour les clients particuliers.</p>
+
+        <h3>Coût d'entrée</h3>
+        <p>Le coût principal d'une position sur l'or est le spread — l'écart entre le prix d'achat et le prix de vente. Il se paie une fois, à l'ouverture, et il faut que le marché le parcoure avant que la position devienne gagnante.</p>
+
+        <div class="hold">
+          <b>À compléter par RaiseFX avant mise en ligne</b>
+          Insérer ici le spread moyen constaté sur XAU/USD, en points, sur les trente derniers jours, et le coût correspondant en dollars pour un lot. Aucune valeur d'exemple ne doit être publiée à la place.
+        </div>
+
+        <p>À cela s'ajoute le swap, prélevé ou crédité chaque nuit sur les positions gardées ouvertes au-delà de la clôture. Sur une position tenue plusieurs semaines, il peut dépasser le spread.</p>
+        <p>Les modalités de négociation des <a href="https://raisefx.com/fr/commodities/or/">CFD or</a> chez RaiseFX sont détaillées sur la page dédiée à l'instrument.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFOGRAPHIE 3 — la marge selon le levier -->
+  <section class="band">
+    <div class="wrap">
+      <div class="band__head">
+        <span class="eyebrow eyebrow--ink">Infographie · la marge</span>
+        <h3>Ce qu'il faut déposer pour tenir un lot d'or</h3>
+        <p>Même exposition dans les quatre cas : 447 489 dollars, soit 100 onces. Seule change la somme bloquée sur le compte.</p>
+      </div>
+      <figure class="fig">
+        <div class="bars">
+          <div class="bar"><span class="bar__k">1:20</span><div class="bar__track"><div class="bar__fill bar__fill--safe" style="width:100%"></div></div><span class="bar__val">22 374 $ · 5 %</span></div>
+          <div class="bar"><span class="bar__k">1:100</span><div class="bar__track"><div class="bar__fill" style="width:20%"></div></div><span class="bar__val">4 475 $ · 1 %</span></div>
+          <div class="bar"><span class="bar__k">1:200</span><div class="bar__track"><div class="bar__fill" style="width:10%"></div></div><span class="bar__val">2 237 $ · 0,5 %</span></div>
+          <div class="bar"><span class="bar__k">1:500</span><div class="bar__track"><div class="bar__fill" style="width:4%"></div></div><span class="bar__val">895 $ · 0,2 %</span></div>
+        </div>
+        <figcaption>Longueur des barres proportionnelle à la marge exigée. Plus la barre est courte, moins il faut déposer — et moins la position a de matelas avant l'appel de marge. Le premier cas, 1:20, est le plafond réglementaire ESMA pour les particuliers de l'Union européenne.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================= H2 3 ======================= -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="eyebrow">03 · Les instruments</span>
+        <h2>Les trois façons de s'exposer à l'or</h2>
+      </div>
+      <div class="sec__body">
+        <div class="tbl-scroll">
+          <table>
+            <caption>Ce que vous détenez réellement selon l'instrument</caption>
+            <thead>
+              <tr><th scope="col">Instrument</th><th scope="col">Ce que vous détenez</th><th scope="col">Levier</th><th scope="col">Horizon habituel</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">CFD</th><td>Un contrat réglé en espèces, jamais de métal</td><td><span class="tag tag--risk">Oui</span></td><td>Jours à semaines</td></tr>
+              <tr><th scope="row">ETF aurifère</th><td>Une part de fonds adossée à de l'or</td><td><span class="tag tag--ok">Non</span></td><td>Mois à années</td></tr>
+              <tr><th scope="row">Contrat à terme</th><td>Un engagement à une date et un prix fixés</td><td><span class="tag tag--risk">Oui</span></td><td>Jusqu'à l'échéance</td></tr>
+              <tr><th scope="row">Or physique</th><td>Le métal, à stocker et assurer</td><td><span class="tag tag--ok">Non</span></td><td>Années</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Le contrat sur différence est l'instrument le plus utilisé pour le trading à court terme, parce qu'il permet de prendre position à la hausse comme à la baisse et qu'il ne pose aucune question de stockage. C'est aussi le plus risqué des quatre, pour la même raison : le levier.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFOGRAPHIE 4 — carte des instruments -->
+  <section class="band band--paper">
+    <div class="wrap">
+      <div class="band__head">
+        <span class="eyebrow eyebrow--gold">Infographie · la carte</span>
+        <h3>Où se place chaque instrument</h3>
+        <p>Deux axes suffisent à les séparer : la durée pendant laquelle on garde la position, et la présence ou non de levier.</p>
+      </div>
+      <figure class="fig fig--scroll">
+        <svg viewBox="0 0 820 400" role="img" aria-labelledby="quad-t quad-d">
+          <title id="quad-t">Carte des instruments d'exposition à l'or</title>
+          <desc id="quad-d">Le CFD occupe l'horizon court avec levier, le contrat à terme l'horizon moyen avec levier, l'ETF aurifère l'horizon long sans levier, l'or physique l'horizon le plus long sans levier.</desc>
+          <line x1="90" y1="190" x2="790" y2="190" stroke="#D3D6DE" stroke-width="1.5"/>
+          <line x1="90" y1="40" x2="90" y2="340" stroke="#D3D6DE" stroke-width="1.5"/>
+          <text x="90" y="368" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.4" fill="#8A8D99">JOURS</text>
+          <text x="790" y="368" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.4" fill="#8A8D99">ANNÉES</text>
+          <text x="440" y="368" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.4" fill="#B8862B">HORIZON DE DÉTENTION</text>
+          <text x="74" y="70" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.4" fill="#8A8D99">AVEC</text>
+          <text x="74" y="316" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.4" fill="#8A8D99">SANS</text>
+          <text x="74" y="194" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.4" fill="#B8862B">LEVIER</text>
+
+          <circle cx="200" cy="120" r="13" fill="#354EEF"/>
+          <circle cx="200" cy="120" r="24" fill="none" stroke="#354EEF" stroke-width="1.5" opacity=".35"/>
+          <text x="200" y="92" text-anchor="middle" font-family="Archivo, sans-serif" font-size="16" font-weight="600" fill="#111217">CFD</text>
+          <text x="200" y="164" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#5B5F6E">jours à semaines</text>
+
+          <circle cx="420" cy="120" r="11" fill="#8FA0FF"/>
+          <text x="420" y="92" text-anchor="middle" font-family="Archivo, sans-serif" font-size="15" font-weight="600" fill="#111217">Contrat à terme</text>
+          <text x="420" y="164" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#5B5F6E">jusqu'à l'échéance</text>
+
+          <circle cx="560" cy="265" r="11" fill="#B8862B"/>
+          <text x="560" y="243" text-anchor="middle" font-family="Archivo, sans-serif" font-size="15" font-weight="600" fill="#111217">ETF aurifère</text>
+          <text x="560" y="300" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#5B5F6E">mois à années</text>
+
+          <circle cx="720" cy="265" r="11" fill="#B8862B"/>
+          <text x="720" y="243" text-anchor="middle" font-family="Archivo, sans-serif" font-size="15" font-weight="600" fill="#111217">Or physique</text>
+          <text x="720" y="300" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#5B5F6E">années</text>
+
+          <rect x="112" y="60" width="196" height="120" rx="12" fill="#354EEF" opacity=".05"/>
+          <text x="200" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1.2" fill="#354EEF">ZONE DU TRADING ACTIF</text>
+        </svg>
+        <figcaption>Plus on va vers la gauche et vers le haut, plus la position est courte et plus le levier pèse. C'est là que se joue le trading de l'or, et c'est là que le risque de perte rapide est le plus élevé.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================= H2 4 ======================= -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="eyebrow">04 · Les horaires</span>
+        <h2>Quand le marché de l'or est-il ouvert ?</h2>
+        <p class="lede">L'or se négocie en continu du dimanche soir au vendredi soir, sans interruption entre les fuseaux. Trois sessions se relaient et n'ont pas le même comportement.</p>
+      </div>
+      <div class="sec__body">
+        <div class="tbl-scroll">
+          <table>
+            <caption>Les trois sessions, en heure de Paris</caption>
+            <thead>
+              <tr><th scope="col">Session</th><th scope="col" class="n">Heures (Paris)</th><th scope="col">Ce qui la caractérise</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Asie</th><td class="n">01h00 – 09h00</td><td>Volumes faibles, mouvements étroits</td></tr>
+              <tr><th scope="row">Londres</th><td class="n">09h00 – 17h30</td><td>Le plus gros volume physique mondial ; le LBMA publie son prix de référence à 11h30 et 16h00 heure de Paris</td></tr>
+              <tr><th scope="row">New York</th><td class="n">14h30 – 22h00</td><td>Les statistiques américaines tombent ici ; le chevauchement avec Londres, de 14h30 à 17h30, concentre la volatilité de la journée</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="hold">
+          <b>À compléter par RaiseFX avant mise en ligne</b>
+          Confirmer les horaires exacts d'ouverture et de fermeture de l'or sur les serveurs RaiseFX, en heure de Paris, ainsi que l'heure de la coupure quotidienne qui déclenche le swap.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFOGRAPHIE 5 — la journée de l'or -->
+  <section class="band">
+    <div class="wrap">
+      <div class="band__head">
+        <span class="eyebrow eyebrow--ink">Infographie · la journée</span>
+        <h3>Les vingt-quatre heures de l'or, heure de Paris</h3>
+        <p>Trois sessions qui se relaient, un seul créneau où deux places tournent en même temps — et c'est là que la volatilité se concentre.</p>
+      </div>
+      <figure class="fig fig--scroll">
+        <svg viewBox="0 0 880 280" role="img" aria-labelledby="tl-t tl-d">
+          <title id="tl-t">Chronologie des trois sessions du marché de l'or</title>
+          <desc id="tl-d">Asie de 1h à 9h, Londres de 9h à 17h30, New York de 14h30 à 22h. Le chevauchement Londres–New York court de 14h30 à 17h30. Le LBMA publie ses prix de référence à 11h30 et 16h00.</desc>
+          <g font-family="JetBrains Mono, monospace" font-size="10.5" fill="#7E828F">
+            <line x1="60" y1="52" x2="840" y2="52" stroke="#FFFFFF1F" stroke-width="1"/>
+            <g stroke="#FFFFFF1F" stroke-width="1">
+              <line x1="60" y1="46" x2="60" y2="58"/><line x1="157.5" y1="46" x2="157.5" y2="58"/>
+              <line x1="255" y1="46" x2="255" y2="58"/><line x1="352.5" y1="46" x2="352.5" y2="58"/>
+              <line x1="450" y1="46" x2="450" y2="58"/><line x1="547.5" y1="46" x2="547.5" y2="58"/>
+              <line x1="645" y1="46" x2="645" y2="58"/><line x1="742.5" y1="46" x2="742.5" y2="58"/>
+              <line x1="840" y1="46" x2="840" y2="58"/>
+            </g>
+            <text x="60" y="38" text-anchor="middle">00h</text><text x="157.5" y="38" text-anchor="middle">03h</text>
+            <text x="255" y="38" text-anchor="middle">06h</text><text x="352.5" y="38" text-anchor="middle">09h</text>
+            <text x="450" y="38" text-anchor="middle">12h</text><text x="547.5" y="38" text-anchor="middle">15h</text>
+            <text x="645" y="38" text-anchor="middle">18h</text><text x="742.5" y="38" text-anchor="middle">21h</text>
+            <text x="840" y="38" text-anchor="middle">24h</text>
+          </g>
+
+          <rect x="531.25" y="66" width="97.5" height="132" rx="6" fill="#FF2828" opacity=".14"/>
+          <line x1="531.25" y1="66" x2="531.25" y2="198" stroke="#FF6E6E" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="628.75" y1="66" x2="628.75" y2="198" stroke="#FF6E6E" stroke-width="1" stroke-dasharray="3 3"/>
+
+          <g font-family="Inter, sans-serif" font-size="13">
+            <rect x="92.5" y="74" width="260" height="30" rx="6" fill="#3B3E4A"/>
+            <text x="104" y="94" fill="#FFFFFF" font-weight="500">Asie</text>
+            <text x="342.5" y="94" text-anchor="end" fill="#BDBDBD" font-family="JetBrains Mono, monospace" font-size="11">01h – 09h</text>
+
+            <rect x="352.5" y="118" width="276.25" height="30" rx="6" fill="#B8862B"/>
+            <text x="364" y="138" fill="#16110A" font-weight="600">Londres</text>
+            <text x="618.75" y="138" text-anchor="end" fill="#3A2C10" font-family="JetBrains Mono, monospace" font-size="11">09h – 17h30</text>
+
+            <rect x="531.25" y="162" width="243.75" height="30" rx="6" fill="#354EEF"/>
+            <text x="543" y="182" fill="#FFFFFF" font-weight="600">New York</text>
+            <text x="765" y="182" text-anchor="end" fill="#C9D0FF" font-family="JetBrains Mono, monospace" font-size="11">14h30 – 22h</text>
+          </g>
+
+          <g font-family="JetBrains Mono, monospace" font-size="10.5">
+            <line x1="433.75" y1="118" x2="433.75" y2="226" stroke="#E8C46A" stroke-width="1"/>
+            <circle cx="433.75" cy="118" r="3.5" fill="#E8C46A"/>
+            <text x="433.75" y="242" text-anchor="middle" fill="#E8C46A">fixing LBMA 11h30</text>
+            <line x1="580" y1="118" x2="580" y2="256" stroke="#E8C46A" stroke-width="1"/>
+            <circle cx="580" cy="118" r="3.5" fill="#E8C46A"/>
+            <text x="580" y="272" text-anchor="middle" fill="#E8C46A">fixing LBMA 16h00</text>
+            <text x="836" y="222" text-anchor="end" fill="#FF6E6E" letter-spacing="1">CHEVAUCHEMENT 14h30 – 17h30</text>
+          </g>
+        </svg>
+        <figcaption>La bande rouge marque les trois heures où Londres et New York cotent ensemble : le plus gros volume physique du monde et les statistiques américaines tombent dans le même créneau. Horaires indicatifs, à confirmer sur les serveurs RaiseFX.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================= H2 5 ======================= -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="eyebrow">05 · Les moteurs du cours</span>
+        <h2>Ce qui fait bouger le cours de l'or</h2>
+        <p class="lede">Quatre forces expliquent l'essentiel des mouvements, et elles ne pèsent pas toutes de la même façon selon les périodes.</p>
+      </div>
+      <div class="sec__body">
+        <p><strong>Les taux réels.</strong> L'or ne verse aucun intérêt. Quand les taux corrigés de l'inflation montent, détenir de l'or coûte un rendement auquel on renonce, et la demande recule. C'est le facteur le plus régulier.</p>
+        <p><strong>Le dollar.</strong> L'or étant coté en dollars, un billet vert qui se renforce rend le métal plus cher pour tous les acheteurs hors zone dollar, et pèse sur le prix.</p>
+        <p><strong>Les achats des banques centrales.</strong> Elles achètent par programmes pluriannuels, ce qui installe des tendances longues plutôt que des à-coups.</p>
+        <p><strong>Le risque.</strong> Tensions géopolitiques, crises bancaires, doutes sur une dette souveraine : l'or capte la demande de refuge, souvent brutalement et sans préavis.</p>
+        <p class="callout">Ces quatre forces peuvent se contredire. Un même jour, une bonne statistique américaine peut faire monter le dollar et les taux — deux signaux baissiers — pendant qu'une tension géopolitique fait monter l'or. C'est ce qui rend le métal volatil.</p>
+        <p>L'argent réagit aux mêmes forces, avec une amplitude supérieure et une composante industrielle absente de l'or : voir <a href="https://raisefx.com/fr/commodities/argent/">trader l'argent</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFOGRAPHIE 6 — les quatre forces -->
+  <section class="band band--paper">
+    <div class="wrap">
+      <div class="band__head">
+        <span class="eyebrow eyebrow--gold">Infographie · les quatre forces</span>
+        <h3>Qui pousse le cours, et dans quel sens</h3>
+        <p>Trois forces jouent contre le métal quand elles montent. Une seule le pousse dans le même sens qu'elle. Toutes peuvent agir en même temps, en s'annulant.</p>
+      </div>
+      <figure class="fig">
+        <div class="forces">
+          <div class="force force--down">
+            <span class="force__eq"><span class="force__in">Taux réels</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span class="force__arrow" aria-hidden="true">→</span><span class="force__unit"><span class="force__in">Or</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m5 12 7 7 7-7"/></svg></span></span>
+            <p class="force__d">L'or ne verse aucun intérêt. Quand les taux corrigés de l'inflation montent, en détenir coûte un rendement auquel on renonce.</p>
+            <span class="force__tempo">Le facteur le plus régulier</span>
+          </div>
+          <div class="force force--down">
+            <span class="force__eq"><span class="force__in">Dollar</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span class="force__arrow" aria-hidden="true">→</span><span class="force__unit"><span class="force__in">Or</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m5 12 7 7 7-7"/></svg></span></span>
+            <p class="force__d">Le métal est coté en dollars : un billet vert plus fort le rend plus cher pour tous les acheteurs hors zone dollar.</p>
+            <span class="force__tempo">Effet mécanique, au jour le jour</span>
+          </div>
+          <div class="force force--up">
+            <span class="force__eq"><span class="force__in">Banques centrales</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span class="force__arrow" aria-hidden="true">→</span><span class="force__unit"><span class="force__in">Or</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></span></span>
+            <p class="force__d">Elles achètent par programmes pluriannuels, ce qui installe des tendances longues plutôt que des à-coups.</p>
+            <span class="force__tempo">Tendance de fond, sur des années</span>
+          </div>
+          <div class="force force--up">
+            <span class="force__eq"><span class="force__in">Risque</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span class="force__arrow" aria-hidden="true">→</span><span class="force__unit"><span class="force__in">Or</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></span></span>
+            <p class="force__d">Tensions géopolitiques, crises bancaires, doutes sur une dette souveraine : l'or capte la demande de refuge.</p>
+            <span class="force__tempo">Brutal, sans préavis</span>
+          </div>
+        </div>
+        <figcaption>Lecture : « taux réels ↑ → or ↓ » signifie qu'une hausse des taux réels pèse sur le cours de l'or. Deux forces baissières et une force haussière peuvent tomber le même jour — c'est de cette contradiction que naît la volatilité.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================= H2 6 ======================= -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="eyebrow">06 · Le risque</span>
+        <h2>Le levier : ce qu'il change au risque</h2>
+      </div>
+      <div class="sec__body">
+        <p>Le levier ne change pas le gain ou la perte en dollars : il change la somme qu'il faut déposer pour supporter ce gain ou cette perte. C'est en cela qu'il est dangereux — il ne multiplie pas le résultat, il divise le matelas.</p>
+        <p>Sur une once d'or à 4 474,89 dollars, une baisse de 1 % coûte 44,75 dollars, quel que soit le levier. Ce qui change, c'est la part du dépôt que cette baisse emporte.</p>
+
+        <div class="tbl-scroll">
+          <table>
+            <caption>Une baisse de 1 % sur une once, selon le levier</caption>
+            <thead>
+              <tr><th scope="col">Levier</th><th scope="col" class="n">Dépôt requis</th><th scope="col" class="n">Perte si le cours baisse de 1 %</th><th scope="col">Part du dépôt perdue</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row" class="n">1:20</th><td class="n">224 $</td><td class="n">44,75 $</td><td><span class="tag tag--neutral">20 %</span></td></tr>
+              <tr><th scope="row" class="n">1:100</th><td class="n">45 $</td><td class="n">44,75 $</td><td><span class="tag tag--risk">99 %</span></td></tr>
+              <tr><th scope="row" class="n">1:200</th><td class="n">22 $</td><td class="n">44,75 $</td><td><span class="tag tag--risk">position liquidée</span></td></tr>
+              <tr><th scope="row" class="n">1:500</th><td class="n">9 $</td><td class="n">44,75 $</td><td><span class="tag tag--risk">position liquidée</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Au-delà de 1 pour 100 sur l'or, un mouvement d'un pour cent — que le métal parcourt régulièrement en une séance — suffit à effacer le dépôt. C'est la raison pour laquelle l'ESMA a plafonné le levier sur l'or à 1 pour 20 pour les clients particuliers de l'Union européenne.</p>
+        <p>Les niveaux d'<a href="https://raisefx.com/fr/leverage/">effet de levier</a> proposés varient selon la juridiction du client et le type de compte. Un levier élevé n'est pas une performance : c'est une contrainte de gestion du risque supplémentaire. Les conditions applicables au <a href="https://raisefx.com/fr/commodities/or/">trader l'or en CFD</a> sont détaillées sur la page de l'instrument.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFOGRAPHIE 7 — ce qu'une baisse de 1 % emporte -->
+  <section class="band">
+    <div class="wrap">
+      <div class="band__head">
+        <span class="eyebrow eyebrow--ink">Infographie · le matelas</span>
+        <h3>Ce qu'une baisse de 1 % emporte du dépôt</h3>
+        <p>Même once, même perte de 44,75 dollars dans les quatre cas. Seule change la part du dépôt qu'elle représente.</p>
+      </div>
+      <figure class="fig">
+        <div class="gauges">
+          <div class="gauge">
+            <span class="gauge__k">Levier 1:20</span>
+            <span class="gauge__v">20 %</span>
+            <div class="gauge__track"><div class="gauge__fill" style="width:20%"></div></div>
+            <span class="gauge__sub">Dépôt 224 $ · perte 44,75 $</span>
+          </div>
+          <div class="gauge">
+            <span class="gauge__k">Levier 1:100</span>
+            <span class="gauge__v">99 %</span>
+            <div class="gauge__track"><div class="gauge__fill" style="width:99%"></div></div>
+            <span class="gauge__sub">Dépôt 45 $ · perte 44,75 $</span>
+          </div>
+          <div class="gauge gauge--dead">
+            <span class="gauge__k">Levier 1:200</span>
+            <span class="gauge__v">Position liquidée</span>
+            <div class="gauge__track"><div class="gauge__fill" style="width:100%"></div></div>
+            <span class="gauge__sub">Dépôt 22 $ · perte 44,75 $</span>
+          </div>
+          <div class="gauge gauge--dead">
+            <span class="gauge__k">Levier 1:500</span>
+            <span class="gauge__v">Position liquidée</span>
+            <div class="gauge__track"><div class="gauge__fill" style="width:100%"></div></div>
+            <span class="gauge__sub">Dépôt 9 $ · perte 44,75 $</span>
+          </div>
+        </div>
+        <figcaption>Le levier ne multiplie pas le résultat, il divise le matelas. Un mouvement d'un pour cent, que l'or parcourt régulièrement en une séance, suffit à effacer le dépôt au-delà de 1 pour 100.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================= AVERTISSEMENT ======================= -->
+  <section class="sec sec--tight">
+    <div class="wrap">
+      <div class="risk">
+        <span class="risk__ico" aria-hidden="true">!</span>
+        <div>
+          <h3>Avertissement sur les risques</h3>
+          <p>Les contrats sur différence sont des instruments à effet de levier qui présentent un risque élevé de perte rapide en capital. Une part majoritaire des comptes de clients particuliers perd de l'argent en négociant des CFD. Vous devez vous assurer de comprendre le fonctionnement de ces produits et si vous pouvez vous permettre de prendre le risque élevé de perdre votre capital.</p>
+          <p>Avant d'ouvrir un compte chez un courtier, vérifiez son statut sur le registre de l'autorité de contrôle compétente et sur la liste des sites non autorisés qu'elle publie.</p>
+        </div>
+      </div>
+      <div class="prose" style="margin-inline:auto">
+        <div class="hold">
+          <b>À compléter par RaiseFX avant mise en ligne</b>
+          Le pourcentage exact de comptes de clients particuliers en perte doit être renseigné conformément aux obligations d'information. Ne pas publier de chiffre estimé.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= FAQ ======================= -->
+  <section class="sec" id="faq">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="eyebrow">07 · Questions fréquentes</span>
+        <h2>Questions fréquentes</h2>
+        <p class="lede">Les cinq questions ci-dessous sont celles que Google affiche sur cette recherche.</p>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Comment trade-t-on sur l'or ?</summary>
+          <div class="faq__a">En ouvrant une position sur la paire XAU/USD auprès d'un courtier, à l'achat si l'on anticipe une hausse, à la vente si l'on anticipe une baisse. La position est réglée en espèces : aucun métal n'est livré. Il faut définir la taille, le niveau de stop et le levier avant d'ouvrir. Les conditions de négociation des <a href="https://raisefx.com/fr/commodities/or/">CFD sur l'or</a> figurent sur la page de l'instrument.</div>
+        </details>
+        <details>
+          <summary>Est-ce rentable d'investir dans l'or ?</summary>
+          <div class="faq__a">L'or ne verse ni intérêt ni dividende : son rendement vient uniquement de la variation du cours. Il a historiquement servi de protection contre l'inflation et les crises sur des horizons longs, mais il connaît aussi des périodes de baisse de plusieurs années. Sur du trading à effet de levier, la question de la rentabilité se pose autrement : la majorité des comptes de particuliers y perd de l'argent.</div>
+        </details>
+        <details>
+          <summary>Quelle est la meilleure plateforme pour trader l'or ?</summary>
+          <div class="faq__a">Il n'y a pas de réponse unique, et se méfier des classements est un bon réflexe : la plupart sont rémunérés par les courtiers qu'ils recommandent. Les critères objectifs à vérifier sont la régulation (numéro d'agrément et registre de l'autorité), le spread moyen sur XAU/USD, la qualité d'exécution, le dépôt minimum, et la juridiction depuis laquelle le courtier vous accepte. Vérifiez systématiquement que le courtier est autorisé à intervenir dans votre pays de résidence.</div>
+        </details>
+        <details>
+          <summary>Comment s'appelle l'or en trade ?</summary>
+          <div class="faq__a">XAU/USD. XAU est le code ISO 4217 de l'once troy d'or, USD celui du dollar américain. Certaines plateformes affichent GOLD ou GC — le contrat à terme sur l'or du COMEX — mais XAU/USD est la notation la plus répandue.</div>
+        </details>
+        <details>
+          <summary>Est-il possible d'investir 1000 euros dans l'or ?</summary>
+          <div class="faq__a">Oui. En or physique, mille euros représentent environ un quart d'once au cours actuel, soit une petite pièce. En CFD, mille euros permettent d'ouvrir plusieurs micro-lots — mais c'est aussi le montant que le levier peut effacer rapidement. Plus le capital est faible, plus la taille de position doit l'être.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= CLÔTURE ======================= -->
+  <section class="close">
+    <div class="wrap">
+      <span class="eyebrow eyebrow--ink">Pour aller plus loin</span>
+      <h2>Les conditions appliquées à l'or, instrument par instrument</h2>
+      <p>Pour consulter les conditions de négociation, le spread et les horaires appliqués à l'or, voir la page <a href="https://raisefx.com/fr/commodities/or/">trader l'or en CFD</a>, ou l'ensemble des <a href="https://raisefx.com/fr/commodities/">matières premières en CFD</a> disponibles.</p>
+      <div class="close__cta">
+        <a class="btn btn--primary btn--lg" href="https://raisefx.com/fr/commodities/or/">Voir les spreads en direct sur l'or</a>
+        <a class="btn btn--ghost btn--lg" href="https://raisefx.com/fr/platform/">Découvrir la plateforme</a>
+      </div>
+
+      <div class="also">
+        <span class="eyebrow eyebrow--ink">À découvrir aussi</span>
+        <div class="also__list">
+          <a href="https://raisefx.com/fr/commodities/or/">CFD or</a>
+          <a href="https://raisefx.com/fr/commodities/argent/">trader l'argent</a>
+          <a href="https://raisefx.com/fr/commodities/">matières premières en CFD</a>
+          <a href="https://raisefx.com/fr/leverage/">effet de levier</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__cols">
+      <div>
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="https://raisefx.com/fr/">Accueil</a></li>
+          <li><a href="https://raisefx.com/fr/platform/">Plateforme</a></li>
+          <li><a href="https://raisefx.com/fr/about/">À propos de nous</a></li>
+          <li><a href="https://raisefx.com/fr/careers/">Carrière</a></li>
+          <li><a href="https://raisefx.com/fr/partners/">Partenariats</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Académie</h4>
+        <ul>
+          <li><a href="https://raisefx.com/fr/academy/trader-l-or/">Trader l'or</a></li>
+          <li><a href="https://raisefx.com/fr/commodities/argent/">Trader l'argent</a></li>
+          <li><a href="https://raisefx.com/fr/leverage/">Effet de levier</a></li>
+          <li><a href="https://raisefx.com/fr/commodities/">Matières premières</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li>33 Impala Rd, Chislehurston,<br>Sandton, 2196, South Africa</li>
+          <li><a href="https://raisefx.com/fr/contact/">Nous écrire</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Régulation</h4>
+        <ul>
+          <li>Financial Sector Conduct Authority (FSCA)</li>
+          <li>Licence FSP n° 50506</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot__legal">
+      <p>RaiseFX is operated by Raise Global SA (Pty) LTD, Company Number: 2018/616118/07. Raise Global SA (Pty) LTD is an authorized Financial Service Provider (FSP) registered and regulated by the Financial Sector Conduct Authority (FSCA) of South Africa under license number 50506. Our registered and physical office is located at 33 Impala Rd, Chislehurston, Sandton, 2196, South Africa.</p>
+      <p>Raise EU Services D.B. Limited, registered in Cyprus with registration number HE428723, registered address Vasili Tsitsani, 30 Agia Fyla, 3120, Limassol, Cyprus, is acting as an independent representative to Raise Global SA (Pty) LTD.</p>
+      <p><strong>Risk Warning:</strong> Trading Forex and CFD–type financial instruments involves a high level of risk and may not be suitable for all investors. The leverage effect accentuates the gains but also the losses. Before deciding to invest, carefully consider your investment objectives and risk appetite. All information provided on the RaiseFX website is for educational purposes only.</p>
+      <p><strong>Regional Restrictions:</strong> The information on this website is not intended for residents of certain jurisdictions such as the European Union, United States, North Korea, Singapore, Australia, and certain other regions, and is not intended for distribution or use by any person in countries or jurisdictions where such distribution or use would be contrary to local law or regulation.</p>
+    </div>
+
+    <div class="foot__bottom">
+      <span class="cr">© 2026 RaiseFX. Tous droits réservés.</span>
+      <a href="https://raisefx.com/fr/legal/">Legal Documents</a>
+      <a href="https://raisefx.com/fr/privacy/">Privacy Policy</a>
+      <a href="https://raisefx.com/fr/cookies/">Cookie Management</a>
+    </div>
+  </div>
+</footer>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebPage","@id":"https://raisefx.com/fr/academy/trader-l-or/#webpage","url":"https://raisefx.com/fr/academy/trader-l-or/","name":"Trader l'or : guide XAU/USD, coûts et sessions | RaiseFX","description":"Comment trader l'or en CFD : ce qu'est le XAU/USD, ce que coûte une position, les horaires des trois sessions et l'effet du levier. Calculateur inclus.","inLanguage":"fr-FR","isPartOf":{"@id":"https://raisefx.com/#website"},"publisher":{"@id":"https://raisefx.com/#organization"},"breadcrumb":{"@id":"https://raisefx.com/fr/academy/trader-l-or/#breadcrumb"},"datePublished":"2026-08-31","dateModified":"2026-08-31"},
+ {"@type":"BreadcrumbList","@id":"https://raisefx.com/fr/academy/trader-l-or/#breadcrumb","itemListElement":[
+  {"@type":"ListItem","position":1,"name":"Accueil","item":"https://raisefx.com/fr/"},
+  {"@type":"ListItem","position":2,"name":"Académie","item":"https://raisefx.com/fr/academy/"},
+  {"@type":"ListItem","position":3,"name":"Trader l'or"}]},
+ {"@type":"Organization","@id":"https://raisefx.com/#organization","name":"RaiseFX","legalName":"Raise Global SA (Pty) LTD","url":"https://raisefx.com/","address":{"@type":"PostalAddress","streetAddress":"33 Impala Rd, Chislehurston","addressLocality":"Sandton","postalCode":"2196","addressCountry":"ZA"},"hasCredential":{"@type":"EducationalOccupationalCredential","credentialCategory":"license","name":"FSCA Financial Service Provider licence","identifier":"FSP 50506","recognizedBy":{"@type":"Organization","name":"Financial Sector Conduct Authority"}}},
+ {"@type":"FAQPage","@id":"https://raisefx.com/fr/academy/trader-l-or/#faq","mainEntity":[
+  {"@type":"Question","name":"Comment trade-t-on sur l'or ?","acceptedAnswer":{"@type":"Answer","text":"En ouvrant une position sur la paire XAU/USD auprès d'un courtier, à l'achat si l'on anticipe une hausse, à la vente si l'on anticipe une baisse. La position est réglée en espèces : aucun métal n'est livré. Il faut définir la taille, le niveau de stop et le levier avant d'ouvrir."}},
+  {"@type":"Question","name":"Est-ce rentable d'investir dans l'or ?","acceptedAnswer":{"@type":"Answer","text":"L'or ne verse ni intérêt ni dividende : son rendement vient uniquement de la variation du cours. Il a historiquement servi de protection contre l'inflation et les crises sur des horizons longs, mais il connaît aussi des périodes de baisse de plusieurs années. Sur du trading à effet de levier, la majorité des comptes de particuliers perd de l'argent."}},
+  {"@type":"Question","name":"Quelle est la meilleure plateforme pour trader l'or ?","acceptedAnswer":{"@type":"Answer","text":"Il n'y a pas de réponse unique. Les critères objectifs à vérifier sont la régulation (numéro d'agrément et registre de l'autorité), le spread moyen sur XAU/USD, la qualité d'exécution, le dépôt minimum, et la juridiction depuis laquelle le courtier vous accepte. Vérifiez systématiquement que le courtier est autorisé à intervenir dans votre pays de résidence."}},
+  {"@type":"Question","name":"Comment s'appelle l'or en trade ?","acceptedAnswer":{"@type":"Answer","text":"XAU/USD. XAU est le code ISO 4217 de l'once troy d'or, USD celui du dollar américain. Certaines plateformes affichent GOLD ou GC, le contrat à terme sur l'or du COMEX, mais XAU/USD est la notation la plus répandue."}},
+  {"@type":"Question","name":"Est-il possible d'investir 1000 euros dans l'or ?","acceptedAnswer":{"@type":"Answer","text":"Oui. En or physique, mille euros représentent environ un quart d'once au cours actuel. En CFD, mille euros permettent d'ouvrir plusieurs micro-lots, mais c'est aussi le montant que le levier peut effacer rapidement. Plus le capital est faible, plus la taille de position doit l'être."}}]}
+]}
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var f = document.getElementById('calc');
+  if (!f) return;
+
+  var els = {
+    cours:  document.getElementById('f-cours'),
+    lots:   document.getElementById('f-lots'),
+    levier: document.getElementById('f-levier'),
+    stop:   document.getElementById('f-stop'),
+    expo:   document.getElementById('o-expo'),
+    onces:  document.getElementById('o-onces'),
+    marge:  document.getElementById('o-marge'),
+    mpct:   document.getElementById('o-margepct'),
+    tick:   document.getElementById('o-tick'),
+    perte:  document.getElementById('o-perte'),
+    ssub:   document.getElementById('o-stopsub'),
+    bpct:   document.getElementById('o-burnpct'),
+    bfill:  document.getElementById('o-burnfill'),
+    bnote:  document.getElementById('o-burnnote')
+  };
+
+  var ONCES_PAR_LOT = 100;
+  var usd = new Intl.NumberFormat('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  var pct = new Intl.NumberFormat('fr-FR', {minimumFractionDigits:1, maximumFractionDigits:1});
+  var pct2 = new Intl.NumberFormat('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  var qty = new Intl.NumberFormat('fr-FR', {maximumFractionDigits:2});
+
+  function nb(el, mini){
+    var v = parseFloat(String(el.value).replace(',', '.'));
+    if (!isFinite(v) || v < mini) return null;
+    return v;
+  }
+
+  function rendre(){
+    var cours  = nb(els.cours, 0.01);
+    var lots   = nb(els.lots, 0.001);
+    var stop   = nb(els.stop, 0);
+    var levier = parseFloat(els.levier.value);
+    if (cours === null || lots === null || stop === null) return;
+
+    var onces  = lots * ONCES_PAR_LOT;
+    var expo   = onces * cours;
+    var marge  = expo / levier;
+    var tick   = onces;                 // valeur d'un mouvement de 1 $ sur le cours
+    var perte  = onces * stop;
+    var part   = marge > 0 ? (perte / marge) * 100 : 0;
+
+    els.expo.textContent  = usd.format(expo) + ' $';
+    els.onces.textContent = qty.format(onces) + (onces > 1 ? ' onces troy' : ' once troy');
+    els.marge.textContent = usd.format(marge) + ' $';
+    els.mpct.textContent  = pct2.format(100 / levier) + ' % de l’exposition';
+    els.tick.textContent  = usd.format(tick) + ' $';
+    els.perte.textContent = usd.format(perte) + ' $';
+    els.ssub.textContent  = 'stop à ' + qty.format(stop) + ' $ du cours';
+
+    els.bpct.textContent    = pct.format(part) + ' %';
+    els.bfill.style.width   = Math.min(part, 100) + '%';
+
+    if (part >= 100) {
+      els.bnote.textContent = 'La perte au stop dépasse la marge déposée : la position serait liquidée avant que le stop soit atteint. Réduisez la taille, rapprochez le stop ou baissez le levier.';
+    } else if (part >= 50) {
+      els.bnote.textContent = 'Plus de la moitié de la marge part sur un seul trade. C’est au-delà de ce que la plupart des règles de gestion du risque tolèrent.';
+    } else {
+      els.bnote.textContent = 'Au-delà de 100 %, le stop ne suffit plus : la position est liquidée avant d’être atteinte.';
+    }
+  }
+
+  ['input','change'].forEach(function(evt){ f.addEventListener(evt, rendre); });
+  rendre();
+})();
+</script>
